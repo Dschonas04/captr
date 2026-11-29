@@ -110,7 +110,7 @@ export default function Leinwaende() {
           <Laedt />
         ) : liste.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-linie py-16 text-center">
-            <Layers size={30} strokeWidth={1.5} className="text-licht" />
+            <Layers size={30} strokeWidth={1.5} className="text-licht-hell" />
             <p className="text-[13px] text-text-2">Noch keine Leinwand angelegt.</p>
             <Knopf art="rahmen" onClick={() => setNeu(true)}>
               <Plus size={14} /> Neue Leinwand

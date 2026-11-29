@@ -331,7 +331,7 @@ export function Filmstreifen({
                   className={cx("max-h-[60px] max-w-[86px] object-contain shadow-[0_1px_4px_rgba(0,0,0,0.6)]", b.markierung === -1 && "opacity-35")}
                 />
                 {b.bewertung > 0 && (
-                  <span className="absolute bottom-0.5 left-1 text-[8px] leading-none tracking-[1px] text-licht">{"★".repeat(b.bewertung)}</span>
+                  <span className="absolute bottom-0.5 left-1 text-[8px] leading-none tracking-[1px] text-licht-hell">{"★".repeat(b.bewertung)}</span>
                 )}
                 {farbe && <span className="absolute bottom-0 right-0 h-[3px] w-full" style={{ background: farbe }} />}
               </button>
@@ -417,7 +417,7 @@ function MenueListe({ punkte, x, y, onZu }: { punkte: MenuePunkt[]; x: number; y
               p.onKlick?.();
             }}
           >
-            <span className="w-3 text-[11px] text-licht">{p.an ? "✓" : ""}</span>
+            <span className="w-3 text-[11px] text-licht-hell">{p.an ? "✓" : ""}</span>
             <span className="flex-1">{p.text}</span>
             {p.tasten && <span className="text-[11px] text-text-3">{p.tasten}</span>}
             {p.unter && <Dreieck richtung="rechts" className="text-text-3" />}
