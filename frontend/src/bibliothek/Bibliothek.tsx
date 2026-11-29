@@ -138,7 +138,7 @@ function Zelle({
           {b.name}
         </span>
         {b.art === "raw" && <span className="rounded-[2px] bg-black/45 px-1 text-[8.5px] font-semibold tracking-wider text-text-2">RAW</span>}
-        {b.bearbeitet && <SlidersHorizontal size={10} className="text-licht" aria-label="bearbeitet" />}
+        {b.bearbeitet && <SlidersHorizontal size={10} className="text-licht-hell" aria-label="bearbeitet" />}
       </div>
       <div className="relative z-[1] flex min-h-0 flex-1 items-center justify-center px-2.5">
         <img
@@ -231,7 +231,7 @@ function Filterleiste({ anzahl }: { anzahl: number }) {
       <button
         className={cx(
           "h-6 rounded-[4px] border px-2 text-[10.5px] font-semibold tracking-wider",
-          filter.art === "raw" ? "border-licht/60 text-licht" : "border-linie text-text-3 hover:text-text-2",
+          filter.art === "raw" ? "border-licht/60 text-licht-hell" : "border-linie text-text-3 hover:text-text-2",
         )}
         onClick={() => setzeFilter({ art: filter.art === "raw" ? "" : "raw" })}
         aria-pressed={filter.art === "raw"}
@@ -382,7 +382,7 @@ function Metadaten({ b, alle }: { b: Bild; alle: string[] }) {
   const aendere = useBibliothek((s) => s.aendere);
   return (
     <Panel titel="Metadaten">
-      {alle.length > 1 && <p className="mb-2 text-[11.5px] text-licht">{alle.length} Fotos gewählt: Bewertung, Markierung und Farbe gelten für alle</p>}
+      {alle.length > 1 && <p className="mb-2 text-[11.5px] text-licht-hell">{alle.length} Fotos gewählt: Bewertung, Markierung und Farbe gelten für alle</p>}
       <Zeile name="Dateiname">
         <span title={b.name}>{b.name}</span>
       </Zeile>
@@ -458,7 +458,7 @@ function Schnellentwicklung({ ids }: { ids: string[] }) {
   );
   return (
     <Panel titel="Schnellentwicklung" offen={false}>
-      {ids.length > 1 && <p className="mb-2 text-[11.5px] text-licht">Wirkt auf {ids.length} Fotos</p>}
+      {ids.length > 1 && <p className="mb-2 text-[11.5px] text-licht-hell">Wirkt auf {ids.length} Fotos</p>}
       <div className="grid grid-cols-[78px_1fr] items-center gap-1 pb-1.5 text-[12px]">
         <span className="text-right text-text-3">Vorgabe</span>
         <select
@@ -865,7 +865,7 @@ export default function Bibliothek() {
 
       {ziehen && (
         <div className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-xl border-2 border-dashed border-licht/70 bg-black/60">
-          <div className="flex flex-col items-center gap-2 text-licht">
+          <div className="flex flex-col items-center gap-2 text-licht-hell">
             <ImagePlus size={36} strokeWidth={1.5} />
             <span className="text-[15px] font-medium">Fotos hier ablegen</span>
             <span className="text-[12px] text-text-2">RAW, JPEG, PNG, TIFF, WebP, HEIC</span>
@@ -894,7 +894,7 @@ function Leer({ onImport, gefiltert }: { onImport: () => void; gefiltert: boolea
     );
   return (
     <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-linie bg-flaeche text-licht">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-linie bg-flaeche text-licht-hell">
         <ImagePlus size={28} strokeWidth={1.5} />
       </div>
       <div>

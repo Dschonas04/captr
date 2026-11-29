@@ -1,36 +1,35 @@
 @import "tailwindcss";
-@import "@fontsource-variable/instrument-sans";
 
-/* Dunkelkammer: neutrales Grau, damit nichts die Farben im Bild verfaelscht,
-   und ein bernsteinfarbenes Schutzlicht als einzige Akzentfarbe. */
+/* Dunkel wie Nexora: neutrale Grautöne, damit nichts die Farben im Bild
+   verfälscht, Blau als einzige Akzentfarbe. */
 @theme {
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", monospace;
 
-  --color-grund: #121212;
-  --color-flaeche: #1a1a1a;
-  --color-feld: #222222;
-  --color-feld-hell: #2b2b2b;
-  --color-linie: #2f2f2f;
-  --color-text: #e6e3de;
-  --color-text-2: #a19d97;
-  --color-text-3: #6d6a66;
-  --color-licht: #e0a84a;
-  --color-licht-hell: #f0c071;
-  --color-gefahr: #e26a5a;
+  --color-grund: #191918;
+  --color-flaeche: #1f1f1e;
+  --color-feld: #2a2a28;
+  --color-feld-hell: #333330;
+  --color-linie: #3a3a37;
+  --color-text: #e6e5e2;
+  --color-text-2: #9a9892;
+  --color-text-3: #6f6e6a;
+  --color-licht: #2f80d1;
+  --color-licht-hell: #6aa8e8;
+  --color-gefahr: #f28b82;
 
   /* Namen, die die ArtCraft-Leinwand erwartet */
-  --color-primary: #e0a84a;
-  --color-ui-panel: #1e1e1e;
-  --color-ui-panel-border: #333333;
-  --color-ui-controls: #2b2b2b;
-  --color-ui-background: #141414;
-  --color-base-fg: #e6e3de;
-  --color-red: #e26a5a;
+  --color-primary: #4a9ae8;
+  --color-ui-panel: #1f1f1e;
+  --color-ui-panel-border: #3a3a37;
+  --color-ui-controls: #2a2a28;
+  --color-ui-background: #191918;
+  --color-base-fg: #e6e5e2;
+  --color-red: #f28b82;
 }
 
 @utility glass {
-  background-color: rgb(30 30 30 / 0.86);
+  background-color: rgb(31 31 30 / 0.88);
   backdrop-filter: blur(14px);
   border: 1px solid rgb(255 255 255 / 0.07);
 }
@@ -53,7 +52,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3a3a3a transparent;
+  scrollbar-color: #3a3a37 transparent;
 }
 
 :focus-visible {

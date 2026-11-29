@@ -19,7 +19,7 @@ export function Knopf({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { art?: KnopfArt }) {
   const stil: Record<KnopfArt, string> = {
     leise: "text-text-2 hover:text-text hover:bg-white/6",
-    licht: "bg-licht text-[#1a1408] font-semibold hover:bg-licht-hell",
+    licht: "bg-licht text-white font-medium hover:brightness-110",
     rahmen: "border border-linie text-text hover:border-text-3 hover:bg-white/4",
     gefahr: "text-gefahr hover:bg-gefahr/12",
   };
@@ -47,7 +47,7 @@ export function SymbolKnopf({
     <button
       className={cx(
         "inline-flex h-8 w-8 items-center justify-center rounded-md text-text-2 transition-colors hover:bg-white/6 hover:text-text disabled:opacity-40",
-        aktiv && "bg-licht/15 text-licht hover:bg-licht/20 hover:text-licht",
+        aktiv && "bg-licht/15 text-licht-hell hover:bg-licht/20 hover:text-licht",
         className,
       )}
       {...rest}
@@ -166,7 +166,7 @@ export function Sterne({
             e.stopPropagation();
             onChange?.(wert === n ? 0 : n);
           }}
-          className={cx("p-[1px] disabled:cursor-default", n <= wert ? "text-licht" : "text-text-3/50", onChange && "hover:text-licht-hell")}
+          className={cx("p-[1px] disabled:cursor-default", n <= wert ? "text-licht-hell" : "text-text-3/50", onChange && "hover:text-licht-hell")}
           aria-label={`${n} Sterne`}
         >
           <Star size={g} fill={n <= wert ? "currentColor" : "none"} strokeWidth={1.8} />

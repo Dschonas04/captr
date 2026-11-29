@@ -985,7 +985,7 @@ export default function Entwickeln({ id }: { id: string }) {
             <Crop size={16} />
           </SymbolKnopf>
           <button
-            className={cx("zahl h-8 rounded-md px-2 text-[12px]", lupe ? "bg-licht/15 text-licht" : "text-text-2 hover:bg-white/6 hover:text-text")}
+            className={cx("zahl h-8 rounded-md px-2 text-[12px]", lupe ? "bg-licht/15 text-licht-hell" : "text-text-2 hover:bg-white/6 hover:text-text")}
             title="1:1-Ansicht (Z)"
             onClick={() => setLupe(!lupe)}
           >

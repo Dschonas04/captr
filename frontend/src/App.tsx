@@ -52,10 +52,7 @@ function Anmeldung({ onFertig }: { onFertig: () => void }) {
 function Logo() {
   return (
     <a href="#/" className="flex items-center gap-2" aria-label="Captr">
-      <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden>
-        <circle cx="16" cy="16" r="11" fill="none" stroke="#e0a84a" strokeWidth="3.5" />
-        <circle cx="16" cy="16" r="4" fill="#e0a84a" />
-      </svg>
+      <img src="/favicon.svg" width="20" height="20" alt="" className="rounded-[5px]" />
       <span className="text-[15px] font-semibold tracking-tight">Captr</span>
     </a>
   );
