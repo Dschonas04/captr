@@ -16,7 +16,7 @@ COPY --from=oberflaeche /bau/backend/web ./web
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /captr .
 
 # LibRaw fuer RAW, exiftool fuer Aufnahmedaten, libheif fuer HEIC
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk add --no-cache libraw-tools exiftool libheif-tools ca-certificates tzdata \
     && adduser -D -H -u 10001 captr \
     && mkdir /daten && chown captr /daten
