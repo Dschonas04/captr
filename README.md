@@ -1,131 +1,128 @@
 # Captr
 
+English · [Deutsch](README.de.md)
+
 [![prüfen](https://github.com/Dschonas04/captr/actions/workflows/pruefen.yml/badge.svg)](https://github.com/Dschonas04/captr/actions/workflows/pruefen.yml)
-[![Release](https://img.shields.io/github/v/release/Dschonas04/captr?label=Version)](https://github.com/Dschonas04/captr/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Dschonas04/captr?label=release)](https://github.com/Dschonas04/captr/releases/latest)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8)](https://go.dev)
-[![Lizenz: Apache 2.0](https://img.shields.io/badge/Lizenz-Apache%202.0-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 <img src="docs/logo.svg" alt="" width="96" align="right">
 
-Fotos sammeln, entwickeln und zusammensetzen, im Browser, auf dem eigenen
-Server. Ähnlich wie Lightroom, nur ohne Abo und ohne Cloud.
+Collect, develop and compose photos in the browser, on your own server. Similar to Lightroom,
+without a subscription and without a cloud.
 
-![Captr in einer halben Minute: Fotos in der Bibliothek auswählen, eines entwickeln, Vorher und Nachher vergleichen und eine Vorgabe anwenden](docs/bilder/rundgang.gif)
+![Captr in half a minute: picking photos in the library, developing one, comparing before and after and applying a preset](docs/bilder/rundgang.gif)
 
-*Eine halbe Minute: in der Bibliothek blättern, ein Foto öffnen, Weißabgleich,
-Kontrast, Tiefen und Dynamik ziehen, Vorher/Nachher und die Vorgabe „Film“.*
+*Half a minute: browse the library, open a photo, drag white balance, contrast, shadows and
+vibrance, before/after and the preset "Film".*
 
-| Bibliothek | Entwickeln | Vorgaben |
+| Library | Develop | Presets |
 | --- | --- | --- |
-| ![Bibliothek mit Raster, Sternen, Farbetiketten, Histogramm und Filmstreifen](docs/bilder/bibliothek.png) | ![Entwickeln mit Reglern für Weißabgleich, Ton und Präsenz und dem Protokoll](docs/bilder/entwickeln.png) | ![Ein Foto mit der Vorgabe Schwarzweiß hart](docs/bilder/vorgabe.png) |
-| Sterne, Farbetiketten, Filter und Filmstreifen. | Jeder Regler wirkt sofort, das Original bleibt unberührt. | Vorgaben mit einem Klick, eigene dazu. |
+| ![Library with grid, stars, colour labels, histogram and filmstrip](docs/bilder/bibliothek.png) | ![Develop with sliders for white balance, tone and presence and the history](docs/bilder/entwickeln.png) | ![A photo with the preset hard black and white](docs/bilder/vorgabe.png) |
+| Stars, colour labels, filters and filmstrip. | Every slider applies instantly, the original stays untouched. | Presets with one click, plus your own. |
 
-- **Bibliothek**: RAW (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 und viele mehr),
-  JPEG, PNG, TIFF, WebP und HEIC hineinziehen. Sterne, Markierungen,
-  Farbetiketten, Filter, Aufnahmedaten.
-- **Entwickeln**: zerstörungsfrei: Weißabgleich, Belichtung, Kontrast,
-  Lichter, Tiefen, Weiß, Schwarz, Klarheit, Dunst, Dynamik, Sättigung,
-  Gradationskurven (RGB und je Kanal), Farbton/Sättigung/Luminanz für acht
-  Farbbereiche, Schärfen, Vignette, Körnung, Zuschneiden mit
-  Seitenverhältnis, Drehen, Spiegeln. Histogramm, Vorher/Nachher, 1:1-Lupe,
-  Rückgängig, Vorlagen, Einstellungen übertragen, Export als JPEG, PNG oder
-  WebP in voller Auflösung.
-- **Leinwand**: Fotos zu Collagen zusammensetzen, Hintergrund per Klick
-  entfernen, Formen und Pinselstriche darüberlegen, als PNG oder JPEG
-  exportieren. Die Leinwand stammt aus [ArtCraft](https://github.com/storytold/artcraft).
+- **Library**: drop in RAW (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 and many more), JPEG, PNG,
+  TIFF, WebP and HEIC. Stars, flags, colour labels, filters, capture data.
+- **Develop**, non-destructive: white balance, exposure, contrast, highlights, shadows, whites,
+  blacks, clarity, dehaze, vibrance, saturation, tone curves (RGB and per channel),
+  hue/saturation/luminance for eight colour ranges, sharpening, vignette, grain, crop with
+  aspect ratio, rotate, flip. Histogram, before/after, 1:1 loupe, undo, presets, copy settings,
+  export as JPEG, PNG or WebP at full resolution.
+- **Canvas**: combine photos into collages, remove backgrounds with one click, add shapes and
+  brush strokes, export as PNG or JPEG. The canvas comes from
+  [ArtCraft](https://github.com/storytold/artcraft).
 
-## Wie es funktioniert
+The interface is in German.
 
-Der Dienst (Go) nimmt die Dateien an, liest die Aufnahmedaten mit ExifTool,
-entwickelt RAWs mit LibRaw und liefert die Bildpunkte an den Browser, erst
-eine kleine Fassung (1024 px) zum sofortigen Arbeiten, dann die scharfe
-(2560 px), für die Lupe die volle Auflösung. Beide Arbeitsgrößen entstehen
-schon beim Import; übertragen wird mit 12 Bit je Kanal, mehr kommt in der
-Halbfloat-Textur ohnehin nicht an. Dort läuft die ganze Entwicklung als WebGL2-Shader auf der
-Grafikkarte: jeder Regler ist nur ein Parameter, das Bild reagiert ohne
-Verzögerung. Gespeichert werden nur die Einstellungen; das Original bleibt
-unberührt. Das Freistellen übernimmt [rembg](https://github.com/danielgatis/rembg)
-im Nachbarcontainer: nichts verlässt das eigene Netz.
+## How it works
+
+The service (Go) takes the files, reads the capture data with ExifTool, develops RAWs with
+LibRaw and sends the pixels to the browser: first a small version (1024 px) to start working
+right away, then the sharp one (2560 px), and full resolution for the loupe. Both working
+sizes are created on import; they are transferred with 12 bits per channel, more would not
+survive the half-float texture anyway. There the whole development runs as a WebGL2 shader on
+the GPU: every slider is just a parameter, the image reacts without delay. Only the settings
+are stored; the original stays untouched. Background removal is done by
+[rembg](https://github.com/danielgatis/rembg) in a neighbouring container: nothing leaves your
+own network.
 
 ```
-frontend/   React, TypeScript, Vite, Tailwind; Leinwand mit Konva
-backend/    Go, SQLite; die gebaute Oberfläche ist eingebettet
+frontend/   React, TypeScript, Vite, Tailwind; canvas with Konva
+backend/    Go, SQLite; the built interface is embedded
 ```
 
-## Starten
+## Start
 
 ```sh
 docker compose up -d --build
 ```
 
-Captr läuft dann auf Port 8320. Die Daten liegen im Volume `captr-daten`.
+Captr then runs on port 8320. Data lives in the volume `captr-daten`.
 
-| Variable | Bedeutung | Vorgabe |
+| Variable | Meaning | Default |
 |---|---|---|
-| `CAPTR_KENNWORT` | Kennwort für den Zugang; leer heißt offen | leer |
-| `CAPTR_REMBG` | Adresse des rembg-Dienstes; leer schaltet Freistellen ab | `http://rembg:7000` |
-| `CAPTR_REMBG_MODELL` | rembg-Modell | `isnet-general-use` |
-| `CAPTR_DATEN` | Datenordner | `/daten` |
+| `CAPTR_KENNWORT` | Password for access; empty means open | empty |
+| `CAPTR_REMBG` | Address of the rembg service; empty turns background removal off | `http://rembg:7000` |
+| `CAPTR_REMBG_MODELL` | rembg model | `isnet-general-use` |
+| `CAPTR_DATEN` | Data folder | `/daten` |
 
-Der Browser braucht WebGL2 mit `EXT_color_buffer_float` - das können alle
-aktuellen Desktop-Browser.
+The browser needs WebGL2 with `EXT_color_buffer_float`, which all current desktop browsers
+support.
 
-## Anmeldung per SSO
+## Single sign-on
 
-Über das Zahnrad oben rechts lässt sich ein OpenID-Connect-Anbieter wie
-Keycloak eintragen: Aussteller-URL, Client-ID, Client-Geheimnis und auf Wunsch
-die erlaubten Konten. Beim Anbieter wird `https://<captr>/sso/zurueck` als
-Weiterleitung eingetragen. Ist SSO an, kommt nur noch herein, wer sich dort
-anmeldet; Skripte mit `X-Captr` gehen weiter. Die Einstellung liegt in
-`sso.json` im Datenordner, `CAPTR_SSO_AUS=1` schaltet SSO im Notfall ab.
+Via the gear icon at the top right you can add an OpenID Connect provider such as Keycloak:
+issuer URL, client ID, client secret and optionally the allowed accounts. At the provider,
+register `https://<captr>/sso/zurueck` as redirect URI. With SSO on, only people who sign in
+there get in; scripts using `X-Captr` keep working. The setting is stored in `sso.json` in the
+data folder, `CAPTR_SSO_AUS=1` turns SSO off in an emergency.
 
-## Entwickeln
+## Development
 
 ```sh
-cd backend && go run .                # Dienst auf :8080 (braucht dcraw_emu und exiftool)
-cd frontend && npm ci && npx vite     # Oberfläche mit Proxy auf :8080
+cd backend && go run .                # service on :8080 (needs dcraw_emu and exiftool)
+cd frontend && npm ci && npx vite     # interface with proxy to :8080
 ```
 
 Tests: `go test ./...` in `backend/`, `npx tsc --noEmit` in `frontend/`.
 
-## Tasten
+## Keys
 
-| Bibliothek | | Entwickeln | |
+| Library | | Develop | |
 |---|---|---|---|
-| 0-5 | Sterne | \ | Vorher/Nachher |
-| P / X / U | auswählen / ablehnen / aufheben | R | Zuschneiden |
-| 6-9 | Farbetikett | Z, Leertaste | 1:1-Lupe |
-| Enter, D | Entwickeln | ← / → | voriges / nächstes Foto |
-| Entf | Löschen | Strg+Z | Rückgängig |
-| Strg+A | alle wählen | Strg+Umschalt+C / V | Einstellungen kopieren / einfügen |
-| G / E | Raster / Lupe | I | Info im Bild ein/aus |
-| Tab | Seitenleisten ein/aus | Tab | Seitenleisten ein/aus |
-| F6 | Filmstreifen ein/aus | F6 | Filmstreifen ein/aus |
-| Doppelklick | Entwickeln | Strg/Umschalt+Klick im Filmstreifen | Fotos dazuwählen |
-| Rechtsklick | Menü für die Auswahl | Rechtsklick | Menü für die Auswahl |
+| 0-5 | stars | \ | before/after |
+| P / X / U | pick / reject / unflag | R | crop |
+| 6-9 | colour label | Z, Space | 1:1 loupe |
+| Enter, D | develop | ← / → | previous / next photo |
+| Del | delete | Ctrl+Z | undo |
+| Ctrl+A | select all | Ctrl+Shift+C / V | copy / paste settings |
+| G / E | grid / loupe | I | info overlay on/off |
+| Tab | side panels on/off | Tab | side panels on/off |
+| F6 | filmstrip on/off | F6 | filmstrip on/off |
+| Double-click | develop | Ctrl/Shift+click in filmstrip | add photos to selection |
+| Right-click | menu for the selection | Right-click | menu for the selection |
 
-Die Oberfläche folgt dem Aufbau klassischer Fotoverwaltungen: links Navigator,
-Katalog und Sammlungen nach Datum und Kamera bzw. Vorgaben und Protokoll,
-rechts Histogramm, Metadaten und die Regler, unten Werkzeugleiste und
-Filmstreifen mit allen Fotos.
+The layout follows classic photo managers: on the left navigator, catalogue and collections by
+date and camera, or presets and history; on the right histogram, metadata and sliders; at the
+bottom toolbar and a filmstrip with all photos.
 
-Mehrere Fotos auf einmal: Strg- oder Umschalt-Klick wählt aus, dann wirken
-Rechtsklick (Bewertung, Markierung, Farbe, Automatisch, Einstellungen
-einfügen, Vorgabe, Zurücksetzen, Löschen) und die Schnellentwicklung der
-Bibliothek auf alle. In Entwickeln überträgt „Synchronisieren“ die
-Einstellungen des offenen Fotos auf die übrigen gewählten. Die Vorschaubilder
-dieser Fotos rechnet der Browser dabei im Hintergrund neu.
+Several photos at once: Ctrl- or Shift-click to select, then right-click (rating, flag, colour,
+auto, paste settings, preset, reset, delete) and the quick develop panel of the library apply
+to all of them. In Develop, "Synchronisieren" copies the settings of the open photo to the
+other selected ones. The browser re-renders their thumbnails in the background.
 
-## Fertige Images
+## Prebuilt images
 
-Zu jedem Release liegen Images für amd64 und arm64 auf GitHub Packages und
-auf Docker Hub (`docker.io/dschohnas/…`, gleiche Namen und Tags):
+Every release has images for amd64 and arm64 on GitHub Packages and Docker Hub
+(`docker.io/dschohnas/…`, same names and tags):
 
 - `ghcr.io/dschonas04/captr`
 
-Tags: `latest`, die Version (`1.2.3`) sowie `1.2` und `1`. In `docker-compose.yml` genügt `image: ghcr.io/dschonas04/captr:1` statt `build: .`.
+Tags: `latest`, the version (`1.2.3`) as well as `1.2` and `1`. In `docker-compose.yml`,
+`image: ghcr.io/dschonas04/captr:1` can replace `build: .`.
 
-## Lizenz
+## License
 
-Apache 2.0, siehe [LICENSE](LICENSE). Die Leinwand-Dateien aus ArtCraft und
-die übrigen Fremdbestandteile sind in [NOTICE](NOTICE) aufgeführt.
+Apache 2.0, see [LICENSE](LICENSE). The canvas files from ArtCraft and the other third-party
+parts are listed in [NOTICE](NOTICE).
