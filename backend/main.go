@@ -16,6 +16,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"time"
+
+	"github.com/Dschonas04/baukasten/sso"
 )
 
 //go:embed all:web
@@ -49,7 +51,7 @@ func main() {
 		rembgNetz: umgebung("CAPTR_REMBG_MODELL", "isnet-general-use"),
 		kennwort:  os.Getenv("CAPTR_KENNWORT"),
 	}
-	d.sso = NeuesSSO("Captr", filepath.Join(daten, "sso.json"), "CAPTR_SSO_AUS")
+	d.sso = sso.NeuesSSO("Captr", filepath.Join(daten, "sso.json"), "CAPTR_SSO_AUS")
 	// Die Zustandsabfrage braucht der Gesundheitscheck des Containers.
 	d.sso.Frei = []string{"/api/status"}
 	d.sso.Durchlass = func(r *http.Request) bool {

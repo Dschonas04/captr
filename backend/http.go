@@ -25,6 +25,8 @@ import (
 	"time"
 
 	_ "image/png"
+
+	"github.com/Dschonas04/baukasten/sso"
 )
 
 const (
@@ -38,7 +40,7 @@ type Dienst struct {
 	rembg     string
 	rembgNetz string
 	kennwort  string
-	sso       *SSO
+	sso       *sso.SSO
 }
 
 func (d *Dienst) Wege(web fs.FS) http.Handler {
