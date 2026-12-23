@@ -19,7 +19,7 @@ export function Knopf({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { art?: KnopfArt }) {
   const stil: Record<KnopfArt, string> = {
     leise: "text-text-2 hover:text-text hover:bg-white/6",
-    licht: "bg-licht text-white font-medium hover:brightness-110",
+    licht: "bg-licht text-black font-medium hover:bg-white",
     rahmen: "border border-linie text-text hover:border-text-3 hover:bg-white/4",
     gefahr: "text-gefahr hover:bg-gefahr/12",
   };

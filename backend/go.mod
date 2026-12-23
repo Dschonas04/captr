@@ -3,7 +3,7 @@ module captr
 go 1.27.5
 
 require (
-	github.com/Dschonas04/baukasten v0.6.1
+	github.com/Dschonas04/baukasten v0.7.0
 	golang.org/x/image v0.49.0
 	modernc.org/sqlite v1.64.0
 )

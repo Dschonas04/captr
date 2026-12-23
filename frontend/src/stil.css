@@ -14,12 +14,12 @@
   --color-text: #e6e5e2;
   --color-text-2: #9a9892;
   --color-text-3: #6f6e6a;
-  --color-licht: #2f80d1;
-  --color-licht-hell: #6aa8e8;
+  --color-licht: #ededed;
+  --color-licht-hell: #ffffff;
   --color-gefahr: #f28b82;
 
   /* Namen, die die ArtCraft-Leinwand erwartet */
-  --color-primary: #4a9ae8;
+  --color-primary: #ffffff;
   --color-ui-panel: #1f1f1e;
   --color-ui-panel-border: #3a3a37;
   --color-ui-controls: #2a2a28;
