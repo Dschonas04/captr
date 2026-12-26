@@ -154,7 +154,7 @@ func (d *Dienst) nurVerwalter(h http.HandlerFunc) http.HandlerFunc {
 			fehler(w, http.StatusForbidden, "fremde Herkunft")
 		case d.kennwort != "" && d.kenntKennwort(r), d.sso.DarfVerwalten(r):
 			h(w, r)
-		case d.kennwort == "" && !d.sso.Geschuetzt() && d.sso.EinrichtungErlaubt(w, r):
+		case d.kennwort == "" && !d.sso.Notaus() && !d.sso.Geschuetzt() && d.sso.EinrichtungErlaubt(w, r):
 			h(w, r)
 		default:
 			if r.Header.Get("X-Captr") != "" {

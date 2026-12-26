@@ -68,4 +68,12 @@ func TestNurVerwalterAendernDieAnmeldung(t *testing.T) {
 	if w.Code != http.StatusForbidden {
 		t.Errorf("Einrichtung ohne Code: %d statt 403", w.Code)
 	}
+	// Mit dem Notaus ist die App offen, umstellen darf trotzdem niemand.
+	t.Setenv("CAPTR_TEST_AUS", "1")
+	aus := &Dienst{sso: sso.NeuesSSO("Captr", datei, "CAPTR_TEST_AUS")}
+	w = httptest.NewRecorder()
+	aus.nurVerwalter(func(w http.ResponseWriter, r *http.Request) {})(w, httptest.NewRequest("PUT", "/api/sso/einstellungen", nil))
+	if w.Code != http.StatusForbidden {
+		t.Errorf("Notaus: %d statt 403", w.Code)
+	}
 }
