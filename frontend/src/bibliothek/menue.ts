@@ -41,7 +41,7 @@ export function fotoMenue(ids: string[], aktiv: Bild, o: MenueOptionen = {}): Me
     {
       text: "Bewertung",
       unter: [0, 1, 2, 3, 4, 5].map((n) => ({
-        text: n ? "★".repeat(n) : "Keine",
+        text: n ? (n === 1 ? "1 Stern" : `${n} Sterne`) : "Keine",
         tasten: String(n),
         an: !mehrere && aktiv.bewertung === n,
         onKlick: () => void aendere(ids, { bewertung: n }),

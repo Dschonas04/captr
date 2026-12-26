@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { create } from "zustand";
 import { Star, X } from "lucide-react";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// Die Schriftgrößen aus stil.css sonst hielte tailwind-merge für Farben.
+const twMerge = extendTailwindMerge({ extend: { theme: { text: ["xs", "s", "m", "b", "l", "xl"] } } });
 
 export const cx = (...k: (string | false | null | undefined)[]) => twMerge(k.filter(Boolean).join(" "));
 
 // ---------- Knoepfe ----------
 
-type KnopfArt = "leise" | "licht" | "rahmen" | "gefahr";
+type KnopfArt = "leise" | "licht" | "rahmen" | "gefahr" | "gefahr-voll";
 
 export function Knopf({
   art = "leise",
@@ -18,15 +21,16 @@ export function Knopf({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { art?: KnopfArt }) {
   const stil: Record<KnopfArt, string> = {
-    leise: "text-text-2 hover:text-text hover:bg-white/6",
-    licht: "bg-licht text-black font-medium hover:bg-white",
-    rahmen: "border border-linie text-text hover:border-text-3 hover:bg-white/4",
-    gefahr: "text-gefahr hover:bg-gefahr/12",
+    leise: "text-text hover:bg-hover",
+    licht: "bg-licht text-grund hover:bg-licht/85",
+    rahmen: "border border-linie-2 bg-feld text-text hover:border-text-3 hover:bg-hover",
+    gefahr: "border border-transparent text-text hover:border-gefahr",
+    "gefahr-voll": "bg-gefahr text-grund hover:bg-gefahr/85",
   };
   return (
     <button
       className={cx(
-        "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] transition-colors disabled:opacity-40",
+        "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-b font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
         stil[art],
         className,
       )}
@@ -46,8 +50,8 @@ export function SymbolKnopf({
   return (
     <button
       className={cx(
-        "inline-flex h-8 w-8 items-center justify-center rounded-md text-text-2 transition-colors hover:bg-white/6 hover:text-text disabled:opacity-40",
-        aktiv && "bg-licht/15 text-licht-hell hover:bg-licht/20 hover:text-licht",
+        "inline-flex h-8 w-8 items-center justify-center rounded-md text-text-2 transition-colors hover:bg-hover hover:text-text disabled:opacity-40",
+        aktiv && "bg-auswahl text-text",
         className,
       )}
       {...rest}
@@ -88,7 +92,7 @@ export function Regler({
   return (
     <div className="group grid grid-cols-[1fr_auto] items-center gap-x-2 py-[3px]">
       <label
-        className={cx("cursor-default select-none text-[12.5px] text-text-2", geaendert && "text-text")}
+        className={cx("cursor-default select-none text-m text-text-2", geaendert && "text-text")}
         onDoubleClick={() => {
           onChange(standard);
           onEnde?.();
@@ -100,7 +104,7 @@ export function Regler({
       {bearbeiten ? (
         <input
           autoFocus
-          className="zahl w-14 rounded bg-feld px-1 text-right text-[12px] text-text outline-none ring-1 ring-licht/50"
+          className="zahl w-14 rounded bg-hover px-1 text-right text-s text-text outline-none ring-1 ring-licht/50"
           defaultValue={String(wert)}
           onBlur={(e) => {
             const v = parseFloat(e.target.value.replace(",", "."));
@@ -116,7 +120,7 @@ export function Regler({
         />
       ) : (
         <button
-          className={cx("zahl w-14 text-right text-[12px] text-text-3 hover:text-text", geaendert && "text-text-2")}
+          className={cx("zahl w-14 text-right text-s text-text-3 hover:text-text", geaendert && "text-text-2")}
           onClick={() => setBearbeiten(true)}
           tabIndex={-1}
         >
@@ -166,7 +170,7 @@ export function Sterne({
             e.stopPropagation();
             onChange?.(wert === n ? 0 : n);
           }}
-          className={cx("p-[1px] disabled:cursor-default", n <= wert ? "text-licht-hell" : "text-text-3/50", onChange && "hover:text-licht-hell")}
+          className={cx("p-[1px] disabled:cursor-default", n <= wert ? "text-licht" : "text-text-3/60", onChange && "hover:text-licht")}
           aria-label={`${n} Sterne`}
         >
           <Star size={g} fill={n <= wert ? "currentColor" : "none"} strokeWidth={1.8} />
@@ -217,8 +221,8 @@ export function Meldungen() {
           key={m.id}
           role="status"
           className={cx(
-            "pointer-events-auto flex max-w-[90vw] items-center gap-3 rounded-lg border px-4 py-2.5 text-[13px] shadow-2xl",
-            m.art === "fehler" ? "border-gefahr/40 bg-[#2a1715] text-[#f3c4bd]" : "border-linie bg-feld text-text",
+            "pointer-events-auto flex max-w-[90vw] items-center gap-3 rounded border border-l-[3px] border-linie bg-feld px-4 py-3 text-b text-text shadow-2xl",
+            m.art === "fehler" ? "border-l-gefahr" : "border-l-linie-2",
           )}
         >
           <span>{m.text}</span>
@@ -258,39 +262,50 @@ export function Dialog({
   }, [onSchliessen]);
   return (
     <div
-      className="fixed inset-0 z-[100001] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100001] flex items-center justify-center bg-black/50 p-2 sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onSchliessen()}
     >
-      <div ref={ref} role="dialog" aria-label={titel} className={cx("w-full rounded-xl border border-linie bg-flaeche shadow-2xl", breite)}>
-        <div className="flex items-center justify-between border-b border-linie px-5 py-3">
-          <h2 className="text-[15px] font-semibold">{titel}</h2>
+      <div ref={ref} role="dialog" aria-label={titel} className={cx("flex max-h-full w-full flex-col rounded-lg border border-linie bg-feld shadow-2xl", breite)}>
+        <div className="flex items-center justify-between px-4 pt-4 sm:px-6 sm:pt-5">
+          <h2 className="text-l font-semibold">{titel}</h2>
           <SymbolKnopf onClick={onSchliessen} aria-label="Schließen">
             <X size={16} />
           </SymbolKnopf>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="overflow-y-auto px-4 pb-4 pt-3 sm:px-6 sm:pb-6">{children}</div>
       </div>
     </div>
   );
 }
 
-export function Feld({ name, children }: { name: string; children: ReactNode }) {
+export function Feld({ name, hilfe, children }: { name: string; hilfe?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] text-text-2">{name}</span>
+      <span className="mb-1 block text-m text-text-2">{name}</span>
       {children}
+      {hilfe && <span className="mt-1 block text-s text-text-2">{hilfe}</span>}
     </label>
   );
 }
 
 export const eingabe =
-  "h-9 w-full rounded-md border border-linie bg-feld px-3 text-[13px] text-text outline-none placeholder:text-text-3 focus:border-licht/60";
+  "h-8 w-full rounded-md border border-linie-2 bg-feld px-2.5 text-b text-text outline-none placeholder:text-text-3 hover:border-text-3 focus:border-licht focus:ring-3 focus:ring-licht/30";
+
+// Meldung an Ort und Stelle: neutrale Flaeche, der Zustand ist der Strich links.
+export function Hinweis({ schlecht, children }: { schlecht?: boolean; children: ReactNode }) {
+  return (
+    <div role={schlecht ? "alert" : "status"} className={cx("rounded border border-l-[3px] border-linie bg-flaeche px-3 py-2 text-m text-text", schlecht ? "border-l-gefahr" : "border-l-linie-2")}>
+      {children}
+    </div>
+  );
+}
 
 // Rueckfrage, die auch die ArtCraft-Leinwand ueber ein Ereignis ausloest.
 export interface RueckfrageDaten {
   title: string;
   message?: ReactNode;
   primaryActionText: string;
+  harmlos?: boolean; // sonst roter Knopf
   onPrimaryAction: () => void;
 }
 
@@ -308,12 +323,11 @@ export function Rueckfragen() {
   if (!d) return null;
   return (
     <Dialog titel={d.title} onSchliessen={() => setD(null)}>
-      <div className="text-[13px] text-text-2">{d.message}</div>
+      <div className="text-b text-text">{d.message}</div>
       <div className="mt-5 flex justify-end gap-2">
         <Knopf onClick={() => setD(null)}>Abbrechen</Knopf>
         <Knopf
-          art="licht"
-          className="bg-gefahr text-white hover:bg-gefahr/85"
+          art={d.harmlos ? "licht" : "gefahr-voll"}
           onClick={() => {
             d.onPrimaryAction();
             setD(null);
@@ -328,7 +342,7 @@ export function Rueckfragen() {
 
 export function Laedt({ text = "Lädt …" }: { text?: string }) {
   return (
-    <div className="flex items-center gap-2 text-[13px] text-text-3">
+    <div className="flex items-center gap-2 text-m text-text-3">
       <span className="h-3 w-3 animate-spin rounded-full border-2 border-text-3 border-t-transparent" />
       {text}
     </div>

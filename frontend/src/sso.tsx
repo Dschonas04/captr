@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { sso, type SSOStand, type SSOStatus } from "./api";
-import { Dialog, Feld, Knopf, Laedt, eingabe } from "./ui";
+import { Dialog, Feld, Hinweis, Knopf, Laedt, eingabe, frage } from "./ui";
 
 export function SSODialog({ status, onSchliessen }: { status: SSOStatus | null; onSchliessen: () => void }) {
   const [stand, setStand] = useState<SSOStand | null>(null);
@@ -20,8 +20,21 @@ export function SSODialog({ status, onSchliessen }: { status: SSOStatus | null; 
     );
   }, []);
 
-  const speichern = async () => {
-    if (k.aktiv && !stand?.einstellung.aktiv && !confirm("Danach kommt nur noch herein, wer sich beim Anbieter anmeldet. Weiter?")) return;
+  const speichern = () => {
+    if (k.aktiv && !stand?.einstellung.aktiv) {
+      frage({
+        title: "Anmeldung einschalten?",
+        message: "Danach kommt nur noch herein, wer sich beim Anbieter anmeldet.",
+        primaryActionText: "Einschalten",
+        harmlos: true,
+        onPrimaryAction: () => void sichern(),
+      });
+      return;
+    }
+    void sichern();
+  };
+
+  const sichern = async () => {
     setMeldung({ text: "Speichere …" });
     try {
       const s = await sso.speichern({ ...k, geheimnis });
@@ -56,42 +69,40 @@ export function SSODialog({ status, onSchliessen }: { status: SSOStatus | null; 
   return (
     <Dialog titel="Einstellungen" onSchliessen={onSchliessen} breite="max-w-lg">
       {!stand ? (
-        meldung ? <p className="text-[13px] text-gefahr">{meldung.text}</p> : <Laedt />
+        meldung ? <Hinweis schlecht={meldung.schlecht}>{meldung.text}</Hinweis> : <Laedt />
       ) : (
         <div className="space-y-3">
-          <h3 className="text-[13px] font-semibold">Anmeldung (SSO)</h3>
-          {stand.notaus && <p className="text-[12px] text-gefahr">Per CAPTR_SSO_AUS=1 abgeschaltet.</p>}
-          <label className="flex items-center gap-2 text-[13px]">
-            <input type="checkbox" checked={k.aktiv} onChange={(e) => setK({ ...k, aktiv: e.target.checked })} />
+          <h3 className="text-b font-semibold">Anmeldung (SSO)</h3>
+          {stand.notaus && <Hinweis>Per CAPTR_SSO_AUS=1 abgeschaltet.</Hinweis>}
+          <label className="schalter text-b">
+            <input type="checkbox" role="switch" checked={k.aktiv} onChange={(e) => setK({ ...k, aktiv: e.target.checked })} />
             Nur mit Anmeldung nutzbar
           </label>
           <Feld name="Aussteller (Issuer-URL)">
             <input {...feld("aussteller")} placeholder="https://vm-debian-docker:8180/realms/homelab" />
           </Feld>
-          <Feld name="Client-ID">
-            <input {...feld("clientId")} placeholder="captr" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Feld name="Client-ID">
+              <input {...feld("clientId")} placeholder="captr" />
+            </Feld>
+            <Feld name="Client-Geheimnis" hilfe={stand.geheimnisDa ? "Gespeichert, leer lassen zum Behalten." : "Leer bei öffentlichem Client."}>
+              <input className={eingabe} type="password" autoComplete="new-password" value={geheimnis} onChange={(e) => setGeheimnis(e.target.value)} />
+            </Feld>
+          </div>
+          <Feld name="Erlaubte Konten" hilfe="E-Mail oder Nutzername, mit Komma getrennt. Leer lässt alle zu.">
+            <input {...feld("erlaubt")} />
           </Feld>
-          <Feld name="Client-Geheimnis">
-            <input
-              className={eingabe}
-              type="password"
-              autoComplete="new-password"
-              value={geheimnis}
-              onChange={(e) => setGeheimnis(e.target.value)}
-              placeholder={stand.geheimnisDa ? "gespeichert, leer lassen zum Behalten" : "leer bei öffentlichem Client"}
-            />
+          <Feld name="Adresse von Captr" hilfe="Leer gilt die Adresse aus dem Browser.">
+            <input {...feld("adresse")} />
           </Feld>
-          <Feld name="Erlaubte Konten">
-            <input {...feld("erlaubt")} placeholder="leer = alle; sonst E-Mail oder Nutzername, mit Komma" />
-          </Feld>
-          <Feld name="Adresse von Captr">
-            <input {...feld("adresse")} placeholder="leer = wie aufgerufen" />
-          </Feld>
-          <p className="text-[12px] text-text-2">
-            Beim Anbieter als Weiterleitung eintragen: <code className="break-all">{stand.rueckweg}</code>, nach dem Abmelden:{" "}
-            <code className="break-all">{stand.abmeldeweg}</code>
-          </p>
-          <div className="flex gap-2">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-s">
+            <dt className="text-text-2">Weiterleitung beim Anbieter</dt>
+            <dd className="break-all font-mono">{stand.rueckweg}</dd>
+            <dt className="text-text-2">Nach dem Abmelden</dt>
+            <dd className="break-all font-mono">{stand.abmeldeweg}</dd>
+          </dl>
+          {meldung && <Hinweis schlecht={meldung.schlecht}>{meldung.text}</Hinweis>}
+          <div className="flex gap-2 pt-1">
             <Knopf art="licht" onClick={speichern}>
               Speichern
             </Knopf>
@@ -99,29 +110,24 @@ export function SSODialog({ status, onSchliessen }: { status: SSOStatus | null; 
               Verbindung testen
             </Knopf>
           </div>
-          {meldung && (
-            <p role="status" className={meldung.schlecht ? "text-[12px] text-gefahr" : "text-[12px] text-text-2"}>
-              {meldung.text}
-            </p>
-          )}
-          <div className="mt-2 border-t border-linie pt-3">
-            <p className="text-[13px] font-medium">Konten mit Passwort</p>
-            <p className="text-[12px] text-text-2">
+          <div className="mt-5 space-y-2 border-t border-linie pt-4">
+            <h3 className="text-b font-semibold">Konten mit Passwort</h3>
+            <p className="text-m text-text-2">
               Anmelden mit Benutzername und Passwort, auf derselben Anmeldeseite wie SSO.{" "}
               {status?.konten ? "Konten sind eingerichtet." : "Noch kein Konto; das erste schaltet die Anmeldung ein."}{" "}
-              <a className="underline" href="/sso/konten">
+              <a className="text-text underline" href="/sso/konten">
                 Konten verwalten
               </a>
             </p>
+            {status?.nutzer && (
+              <p className="text-m text-text-2">
+                Angemeldet als {status.nutzer.name || status.nutzer.nutzer} ·{" "}
+                <a className="text-text underline" href="/sso/abmelden">
+                  Abmelden
+                </a>
+              </p>
+            )}
           </div>
-          {status?.nutzer && (
-            <p className="text-[12px] text-text-2">
-              Angemeldet als {status.nutzer.name || status.nutzer.nutzer} ·{" "}
-              <a className="underline" href="/sso/abmelden">
-                Abmelden
-              </a>
-            </p>
-          )}
         </div>
       )}
     </Dialog>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ClipboardPaste,
@@ -21,7 +21,7 @@ import { useBibliothek } from "../bibliothek/speicher";
 import { fotoMenue } from "../bibliothek/menue";
 import { EINGEBAUT, ablage, aufAlle, kopiere, mitVorgabe } from "./stapel";
 import { Filmstreifen, HistogrammPanel, Navigator, Panel, Seitenleiste, exifTeile, useLeistenTasten, useMenue } from "../lr";
-import { Dialog, Feld, Knopf, Laedt, Regler, Sterne, SymbolKnopf, cx, eingabe, frage, melde } from "../ui";
+import { Dialog, Feld, Hinweis, Knopf, Laedt, Regler, Sterne, SymbolKnopf, cx, eingabe, frage, melde } from "../ui";
 import {
   FARBBEREICHE,
   SEITENVERHAELTNISSE,
@@ -43,10 +43,19 @@ import Kurve, { HistogrammAnzeige } from "./Kurve";
 const VORSCHAU_MAX = 2560;
 const KLEIN_MAX = 1024;
 
+const TASTEN = [
+  ["\\", "Vorher/Nachher"],
+  ["R", "Zuschneiden"],
+  ["Z", "Lupe"],
+  ["I", "Bildinfo"],
+  ["Tab", "Leisten"],
+  ["F6", "Filmstreifen"],
+  ["←/→", "Foto wechseln"],
+  ["0-5", "Sterne"],
+  ["P/X", "Markieren"],
+  ["G", "Bibliothek"],
+];
 
-function Abschnitt(p: { titel: string; children: ReactNode; offen?: boolean; rechts?: ReactNode }) {
-  return <Panel {...p} seite="rechts" />;
-}
 
 // ---------- Zuschnitt-Ebene ----------
 
@@ -303,26 +312,25 @@ function Vorlagen({ anwenden, aktuell }: { anwenden: (e: Partial<Einstellungen>)
   useEffect(() => {
     api.vorlagen().then(setEigene, () => {});
   }, []);
-  const zeile = "flex w-full items-center rounded-[2px] px-2 py-[5px] text-left text-[12.5px] text-text-2 hover:bg-white/[0.04] hover:text-text";
+  const zeile = "flex w-full items-center rounded px-2 py-[5px] text-left text-m text-text-2 hover:bg-hover hover:text-text";
   return (
     <Panel
       titel="Vorgaben"
-      seite="links"
       rechts={
         <SymbolKnopf className="h-6 w-6" title="Aktuelle Einstellungen als Vorgabe sichern" onClick={() => setNeu("")}>
           <Plus size={14} />
         </SymbolKnopf>
       }
     >
-      <div className="mb-0.5 px-2 text-[11px] text-text-3">Eigene</div>
-      {eigene.length === 0 && <p className="px-2 pb-1 text-[11.5px] text-text-3/80">Mit + sichern</p>}
+      <div className="mb-0.5 px-2 text-xs text-text-3">Eigene</div>
+      {eigene.length === 0 && <p className="px-2 pb-1 text-s text-text-3/80">Mit + sichern</p>}
       {eigene.map((v) => (
         <div key={v.id} className="group flex items-center">
           <button className={zeile} onClick={() => anwenden(v.einstellungen)}>
             {v.name}
           </button>
           <button
-            className="hidden p-1 text-text-3 hover:text-gefahr group-hover:block"
+            className="p-1 text-text-3 opacity-0 hover:text-text focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
             aria-label={`Vorlage ${v.name} löschen`}
             onClick={async () => {
               await api.vorlageLoeschen(v.id);
@@ -333,14 +341,14 @@ function Vorlagen({ anwenden, aktuell }: { anwenden: (e: Partial<Einstellungen>)
           </button>
         </div>
       ))}
-      <div className="mb-0.5 mt-2 px-2 text-[11px] text-text-3">Captr</div>
+      <div className="mb-0.5 mt-2 px-2 text-xs text-text-3">Captr</div>
       {EINGEBAUT.map((v) => (
         <button key={v.name} className={zeile} onClick={() => anwenden(v.e)}>
           {v.name}
         </button>
       ))}
       {neu !== null && (
-        <Dialog titel="Vorlage sichern" onSchliessen={() => setNeu(null)}>
+        <Dialog titel="Vorgabe sichern" onSchliessen={() => setNeu(null)}>
           <form
             onSubmit={async (ev) => {
               ev.preventDefault();
@@ -356,7 +364,7 @@ function Vorlagen({ anwenden, aktuell }: { anwenden: (e: Partial<Einstellungen>)
             <Feld name="Name">
               <input className={eingabe} value={neu} onChange={(ev) => setNeu(ev.target.value)} onKeyDown={(ev) => ev.stopPropagation()} />
             </Feld>
-            <p className="mt-2 text-[12px] text-text-3">Gesichert werden Farbe und Ton, nicht Zuschnitt und Drehung.</p>
+            <p className="mt-2 text-s text-text-3">Gesichert werden Farbe und Ton, nicht Zuschnitt und Drehung.</p>
             <div className="mt-4 flex justify-end gap-2">
               <Knopf type="button" onClick={() => setNeu(null)}>
                 Abbrechen
@@ -380,7 +388,7 @@ function Protokoll({ liste, i, onWaehlen }: { liste: string[]; i: number; onWaeh
     return e.map((neu, n) => (n === 0 ? "Geöffnet" : beschreibe(e[n - 1], neu)));
   }, [liste]);
   return (
-    <Panel titel="Protokoll" seite="links">
+    <Panel titel="Protokoll">
       <div className="max-h-64 overflow-y-auto">
         {eintraege
           .map((t, n) => [t, n] as const)
@@ -390,8 +398,8 @@ function Protokoll({ liste, i, onWaehlen }: { liste: string[]; i: number; onWaeh
               key={n}
               onClick={() => onWaehlen(n)}
               className={cx(
-                "flex w-full items-center rounded-[2px] px-2 py-[4px] text-left text-[12px]",
-                n === i ? "bg-[#3d3d3d] text-text" : n > i ? "text-text-3 hover:bg-white/[0.04]" : "text-text-2 hover:bg-white/[0.04] hover:text-text",
+                "flex w-full items-center rounded px-2 py-[4px] text-left text-s",
+                n === i ? "bg-auswahl text-text" : n > i ? "text-text-3 hover:bg-hover" : "text-text-2 hover:bg-hover hover:text-text",
               )}
             >
               <span className="truncate">{t}</span>
@@ -824,7 +832,7 @@ export default function Entwickeln({ id }: { id: string }) {
           <div className="flex gap-1.5">
             <Knopf
               art="rahmen"
-              className="h-7 flex-1 px-2 text-[12px]"
+              className="h-7 flex-1 px-2 text-s"
               title="Einstellungen kopieren (Strg+Umschalt+C)"
               onClick={() => {
                 kopiere(e, bild?.name ?? "");
@@ -835,7 +843,7 @@ export default function Entwickeln({ id }: { id: string }) {
             </Knopf>
             <Knopf
               art="rahmen"
-              className="h-7 flex-1 px-2 text-[12px]"
+              className="h-7 flex-1 px-2 text-s"
               title="Einstellungen einfügen (Strg+Umschalt+V)"
               disabled={!ablage.e}
               onClick={() => ablage.e && anwenden(ablage.e)}
@@ -848,7 +856,7 @@ export default function Entwickeln({ id }: { id: string }) {
         <Navigator
           bild={aktuell}
           rechts={
-            <div className="flex items-center gap-2 text-[11px]">
+            <div className="flex items-center gap-2 text-xs">
               <button className={!lupe ? "text-text" : "text-text-3 hover:text-text-2"} onClick={() => setLupe(false)}>
                 Einpassen
               </button>
@@ -866,7 +874,7 @@ export default function Entwickeln({ id }: { id: string }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <div
           ref={ansichtRef}
-          className={cx("relative min-h-0 flex-1 bg-[#0e0e0e]", lupe && !zuschneiden ? "overflow-auto" : "overflow-hidden")}
+          className={cx("relative min-h-0 flex-1 bg-buehne", lupe && !zuschneiden ? "overflow-auto" : "overflow-hidden")}
         >
           <div
             className={cx("flex min-h-full min-w-full items-center justify-center", lupe && !zuschneiden ? "p-4" : "")}
@@ -900,12 +908,12 @@ export default function Entwickeln({ id }: { id: string }) {
               {zuschneiden && bereit && (
                 <Zuschnittebene e={e} gb={gb} gh={gh} onChange={(z) => setze({ zuschnitt: z })} onEnde={ende} />
               )}
-              {vorher && <span className="absolute right-3 top-3 rounded bg-black/70 px-2 py-0.5 text-[11px] text-text">Vorher</span>}
+              {vorher && <span className="absolute right-3 top-3 rounded bg-black/70 px-2 py-0.5 text-s text-text">Vorher</span>}
             </div>
           </div>
           {info && bild && !zuschneiden && (
-            <div className="pointer-events-none absolute left-4 top-3 space-y-0.5 text-[12px] leading-snug text-text-2 [text-shadow:0_1px_2px_#000]">
-              <div className="text-[13px] text-text">{bild.name}</div>
+            <div className="pointer-events-none absolute left-4 top-3 space-y-0.5 text-s leading-snug text-text-2 [text-shadow:0_1px_2px_#000]">
+              <div className="text-m text-text">{bild.name}</div>
               <div className="zahl">
                 {tex[0] ? ausgabeGroesse(bild.breite, bild.hoehe, e).join(" × ") : `${bild.breite} × ${bild.hoehe}`}
                 {bild.kamera && ` · ${bild.kamera}`}
@@ -914,19 +922,21 @@ export default function Entwickeln({ id }: { id: string }) {
             </div>
           )}
           {!bereit && !fehler && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-md bg-black/70 px-3 py-1.5">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-md border border-linie bg-feld px-3 py-1.5">
               <Laedt text={bild?.art === "raw" ? "Entwickle RAW …" : "Lade …"} />
             </div>
           )}
           {fehler && (
             <div className="absolute inset-0 flex items-center justify-center p-8">
-              <div className="max-w-md rounded-lg border border-gefahr/40 bg-[#2a1715] p-4 text-[13px] text-[#f3c4bd]">{fehler}</div>
+              <div className="max-w-md">
+                <Hinweis schlecht>{fehler}</Hinweis>
+              </div>
             </div>
           )}
           {zuschneiden && (
-            <div className="glass absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-xl px-3 py-2 shadow-xl">
+            <div className="glass absolute bottom-4 left-1/2 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-3 rounded-lg px-3 py-2 shadow-xl">
               <select
-                className="h-8 rounded-md border border-linie bg-feld px-2 text-[12px] text-text outline-none"
+                className="h-8 rounded-md border border-linie-2 bg-feld px-2 text-m text-text outline-none focus:border-licht"
                 value={e.seitenverhaeltnis}
                 onChange={(ev) => waehleVerhaeltnis(ev.target.value)}
                 aria-label="Seitenverhältnis"
@@ -959,7 +969,7 @@ export default function Entwickeln({ id }: { id: string }) {
           )}
         </div>
 
-        <div className="flex h-10 shrink-0 items-center gap-1 border-t border-black/50 bg-[#1c1c1c] px-3">
+        <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-1 border-t border-linie bg-leiste px-3 py-1">
           <a href="#/" className="mr-1">
             <SymbolKnopf title="Zur Bibliothek (G)" aria-label="Zur Bibliothek">
               <ArrowLeft size={16} />
@@ -977,7 +987,7 @@ export default function Entwickeln({ id }: { id: string }) {
           <SymbolKnopf title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen" onClick={() => schritt(1)}>
             <Redo2 size={16} />
           </SymbolKnopf>
-          <div className="mx-1 h-5 w-px bg-linie" />
+          <div className="mx-1 h-5 w-px bg-linie max-sm:hidden" />
           <SymbolKnopf aktiv={vorher} title="Vorher/Nachher (\)" aria-label="Vorher/Nachher" onClick={() => setVorher(!vorher)}>
             <Columns2 size={16} />
           </SymbolKnopf>
@@ -985,15 +995,15 @@ export default function Entwickeln({ id }: { id: string }) {
             <Crop size={16} />
           </SymbolKnopf>
           <button
-            className={cx("zahl h-8 rounded-md px-2 text-[12px]", lupe ? "bg-licht/15 text-licht-hell" : "text-text-2 hover:bg-white/6 hover:text-text")}
+            className={cx("zahl h-8 rounded-md px-2 text-m", lupe ? "bg-auswahl text-text" : "text-text-2 hover:bg-hover hover:text-text")}
             title="1:1-Ansicht (Z)"
             onClick={() => setLupe(!lupe)}
           >
             {lupe ? "1:1" : `${Math.round(passt * (tex[0] && bild ? tex[0] / (bild.breite || tex[0]) : 1) * 100)} %`}
           </button>
-          <div className="mx-1 h-5 w-px bg-linie" />
-          <Knopf art="licht" onClick={() => setExportieren(true)} disabled={!bereit}>
-            <Download size={14} /> Exportieren
+          <div className="mx-1 h-5 w-px bg-linie max-sm:hidden" />
+          <Knopf art={zuschneiden ? "rahmen" : "licht"} className="max-sm:px-2" aria-label="Exportieren" onClick={() => setExportieren(true)} disabled={!bereit}>
+            <Download size={14} /> <span className="max-sm:hidden">Exportieren</span>
           </Knopf>
         </div>
 
@@ -1022,8 +1032,8 @@ export default function Entwickeln({ id }: { id: string }) {
           <div className="flex gap-1.5">
             {andere.length ? (
               <Knopf
-                art="licht"
-                className="h-7 flex-1 px-2 text-[12px]"
+                art="rahmen"
+                className="h-7 flex-1 px-2 text-s"
                 title="Einstellungen dieses Fotos auf die übrigen gewählten übertragen (ohne Zuschnitt und Drehung)"
                 onClick={synchronisieren}
               >
@@ -1032,7 +1042,7 @@ export default function Entwickeln({ id }: { id: string }) {
             ) : (
               <Knopf
                 art="rahmen"
-                className="h-7 flex-1 px-2 text-[12px]"
+                className="h-7 flex-1 px-2 text-s"
                 disabled={!vorherige || vorherige.id === id}
                 title="Einstellungen des zuvor bearbeiteten Fotos übernehmen (ohne Zuschnitt)"
                 onClick={() => vorherige && anwenden(vorherige.e)}
@@ -1042,7 +1052,7 @@ export default function Entwickeln({ id }: { id: string }) {
             )}
             <Knopf
               art="rahmen"
-              className="h-7 flex-1 px-2 text-[12px]"
+              className="h-7 flex-1 px-2 text-s"
               onClick={() =>
                 frage({
                   title: "Alles zurücksetzen?",
@@ -1058,7 +1068,7 @@ export default function Entwickeln({ id }: { id: string }) {
         }
       >
         <HistogrammPanel h={histo} bild={aktuell}>
-          <div className="mt-2.5 flex items-center justify-center gap-1 rounded-[3px] bg-[#151515] py-1">
+          <div className="mt-2 flex items-center justify-between gap-1">
             <SymbolKnopf aktiv={zuschneiden} title="Zuschneiden (R)" aria-label="Zuschneiden" onClick={() => setZuschneiden(!zuschneiden)}>
               <Crop size={15} />
             </SymbolKnopf>
@@ -1077,18 +1087,18 @@ export default function Entwickeln({ id }: { id: string }) {
           </div>
         </HistogrammPanel>
 
-        <Abschnitt
+        <Panel
           titel="Grundeinstellungen"
           rechts={
-            <button className="mr-2 rounded-[3px] border border-linie px-1.5 py-[1px] text-[11px] text-text-2 hover:text-text" onClick={auto} disabled={!bereit} title="Ton automatisch einstellen">
+            <button className="rounded border border-linie-2 px-2 py-0.5 text-s text-text-2 hover:text-text" onClick={auto} disabled={!bereit} title="Ton automatisch einstellen">
               Auto
             </button>
           }
         >
-          <div className="mb-1 text-[11px] uppercase tracking-wider text-text-3">Weißabgleich</div>
+          <div className="mb-1 text-s text-text-3">Weißabgleich</div>
           {regler("Temperatur", "temperatur", -100, 100, { spur: "linear-gradient(90deg,#3f78d6,#9aa3ad,#e0a84a)" })}
           {regler("Tönung", "toenung", -100, 100, { spur: "linear-gradient(90deg,#3ea956,#9aa3ad,#c04fc0)" })}
-          <div className="mb-1 mt-3 text-[11px] uppercase tracking-wider text-text-3">Ton</div>
+          <div className="mb-1 mt-3 text-s text-text-3">Ton</div>
           {regler("Belichtung", "belichtung", -5, 5, {
             schritt: 0.05,
             format: (v) => `${v > 0 ? "+" : ""}${v.toFixed(2).replace(".", ",")}`,
@@ -1098,19 +1108,19 @@ export default function Entwickeln({ id }: { id: string }) {
           {regler("Tiefen", "tiefen")}
           {regler("Weiß", "weiss")}
           {regler("Schwarz", "schwarz")}
-          <div className="mb-1 mt-3 text-[11px] uppercase tracking-wider text-text-3">Präsenz</div>
+          <div className="mb-1 mt-3 text-s text-text-3">Präsenz</div>
           {regler("Klarheit", "klarheit")}
           {regler("Dunst entfernen", "dunst")}
           {regler("Dynamik", "dynamik")}
           {regler("Sättigung", "saettigung")}
-        </Abschnitt>
+        </Panel>
 
-        <Abschnitt titel="Gradationskurve" offen={false}>
+        <Panel titel="Gradationskurve" offen={false}>
           <Kurve kurven={e.kurven} histogramm={histo} onChange={(k) => setze({ kurven: k })} onEnde={ende} />
-        </Abschnitt>
+        </Panel>
 
-        <Abschnitt titel="Farbe" offen={false}>
-          <div className="mb-2 flex rounded-md bg-feld p-[2px]">
+        <Panel titel="Farbe" offen={false}>
+          <div className="mb-2 flex gap-1">
             {(
               [
                 ["farbton", "Farbton"],
@@ -1120,7 +1130,7 @@ export default function Entwickeln({ id }: { id: string }) {
             ).map(([k, n]) => (
               <button
                 key={k}
-                className={cx("h-7 flex-1 rounded-[5px] text-[12px]", hslArt === k ? "bg-feld-hell text-text" : "text-text-2 hover:text-text")}
+                className={cx("h-7 flex-1 rounded-md text-m", hslArt === k ? "bg-auswahl text-text" : "text-text-2 hover:text-text")}
                 onClick={() => setHslArt(k)}
               >
                 {n}
@@ -1149,15 +1159,15 @@ export default function Entwickeln({ id }: { id: string }) {
               />
             );
           })}
-        </Abschnitt>
+        </Panel>
 
-        <Abschnitt titel="Details & Effekte" offen={false}>
+        <Panel titel="Details & Effekte" offen={false}>
           {regler("Schärfen", "schaerfe", 0, 150)}
           {regler("Vignette", "vignette")}
           {regler("Körnung", "koernung", 0, 100)}
-        </Abschnitt>
+        </Panel>
 
-        <Abschnitt titel="Geometrie" offen={false}>
+        <Panel titel="Geometrie" offen={false}>
           <div className="mb-3 flex gap-1">
             <SymbolKnopf title="Links drehen" aria-label="Links drehen" onClick={() => drehe(-1)}>
               <RotateCcw size={15} />
@@ -1182,13 +1192,20 @@ export default function Entwickeln({ id }: { id: string }) {
             onChange={(v) => setze({ winkel: v, zuschnitt: begrenzeZuschnitt(e.zuschnitt, gb, gh, v) })}
             onEnde={ende}
           />
-          <p className="mt-2 text-[11px] text-text-3">
+          <p className="mt-2 text-xs text-text-3">
             Ergebnis: {tex[0] && bild ? ausgabeGroesse(bild.breite, bild.hoehe, e).join(" × ") : "-"} px
           </p>
-        </Abschnitt>
-        <div className="p-4 text-[11px] leading-relaxed text-text-3">
-          Tasten: \ Vorher · R Zuschneiden · Z Lupe · I Info · Tab Leisten · F6 Filmstreifen · ←/→ Foto · 0-5 Sterne · P/X Markieren · G Bibliothek
-        </div>
+        </Panel>
+        <Panel titel="Tasten" offen={false}>
+          <dl className="grid grid-cols-[56px_1fr] gap-y-1 text-s">
+            {TASTEN.map(([taste, was]) => (
+              <Fragment key={taste}>
+                <dt className="text-text">{taste}</dt>
+                <dd className="text-text-2">{was}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </Panel>
       </Seitenleiste>
 
       {exportieren && bild && <ExportDialog bild={bild} e={e} onSchliessen={() => setExportieren(false)} />}

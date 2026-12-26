@@ -27,7 +27,7 @@ function BildWahl({ onWahl, onSchliessen }: { onWahl: (b: Bild[]) => void; onSch
       {!geladen ? (
         <Laedt />
       ) : bilder.length === 0 ? (
-        <p className="text-[13px] text-text-2">Die Bibliothek ist leer.</p>
+        <p className="text-m text-text-2">Die Bibliothek ist leer.</p>
       ) : (
         <div className="grid max-h-[60vh] grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-5">
           {bilder.map((b) => {
@@ -38,7 +38,7 @@ function BildWahl({ onWahl, onSchliessen }: { onWahl: (b: Bild[]) => void; onSch
                 onClick={() => setGewaehlt(an ? gewaehlt.filter((x) => x !== b.id) : [...gewaehlt, b.id])}
                 onDoubleClick={() => onWahl([b])}
                 className={cx(
-                  "flex aspect-square items-center justify-center rounded-md border bg-[#121212] p-1",
+                  "flex aspect-square items-center justify-center rounded-md border bg-buehne p-1",
                   an ? "border-licht" : "border-transparent hover:border-linie",
                 )}
                 aria-pressed={an}
@@ -64,17 +64,17 @@ function ExportDialog({ name, onExport, onSchliessen }: { name: string; onExport
   const [typ, setTyp] = useState<"image/png" | "image/jpeg">("image/png");
   const [faktor, setFaktor] = useState(1);
   return (
-    <Dialog titel={`„${name}" exportieren`} onSchliessen={onSchliessen}>
+    <Dialog titel={`„${name}“ exportieren`} onSchliessen={onSchliessen}>
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
-          <span className="mb-1 block text-[12px] text-text-2">Format</span>
+          <span className="mb-1 block text-m text-text-2">Format</span>
           <select className={eingabe} value={typ} onChange={(e) => setTyp(e.target.value as never)}>
             <option value="image/png">PNG (mit Transparenz)</option>
             <option value="image/jpeg">JPEG</option>
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-[12px] text-text-2">Größe</span>
+          <span className="mb-1 block text-m text-text-2">Größe</span>
           <select className={eingabe} value={faktor} onChange={(e) => setFaktor(Number(e.target.value))}>
             <option value={0.5}>50 %</option>
             <option value={1}>100 %</option>
@@ -443,14 +443,14 @@ export default function LeinwandEditor({ id }: { id: string }) {
         ausDateien(Array.from(e.dataTransfer.files));
       }}
     >
-      <div className="z-20 flex h-11 shrink-0 items-center gap-2 border-b border-linie bg-grund px-3">
+      <div className="z-20 flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b border-linie bg-leiste px-3 py-1">
         <a href="#/leinwand">
           <SymbolKnopf title="Zur Übersicht" aria-label="Zur Übersicht">
             <ArrowLeft size={16} />
           </SymbolKnopf>
         </a>
         <input
-          className="h-8 w-56 rounded-md border border-transparent bg-transparent px-2 text-[13px] text-text outline-none hover:border-linie focus:border-licht/60"
+          className="h-8 w-56 min-w-0 flex-initial rounded-md border border-transparent bg-transparent px-2 text-b font-medium text-text outline-none hover:border-linie-2 focus:border-licht max-sm:flex-1"
           value={name}
           onChange={(e) => {
             setName(e.target.value);
@@ -460,11 +460,11 @@ export default function LeinwandEditor({ id }: { id: string }) {
           aria-label="Name der Leinwand"
         />
         {daten && (
-          <span className="zahl hidden text-[12px] text-text-3 sm:inline">
+          <span className="zahl hidden text-m text-text-2 sm:inline">
             {daten.breite} × {daten.hoehe}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex flex-wrap items-center gap-1">
           <Knopf onClick={() => setWahl(true)}>
             <ImagePlus size={14} /> Aus Bibliothek
           </Knopf>
@@ -476,9 +476,10 @@ export default function LeinwandEditor({ id }: { id: string }) {
           <SymbolKnopf title="Einpassen" aria-label="Einpassen" onClick={einpassen}>
             <Maximize size={15} />
           </SymbolKnopf>
-          <div className="mx-1 h-5 w-px bg-linie" />
+          <div className="mx-1 h-5 w-px bg-linie max-sm:hidden" />
           <Knopf art="rahmen" onClick={speichern} disabled={speichert}>
-            <Save size={14} /> {speichert ? "Speichert …" : geaendert ? "Speichern •" : "Speichern"}
+            <Save size={14} /> {speichert ? "Speichert …" : "Speichern"}
+            {geaendert && !speichert && <span className="h-2 w-2 rounded-[2px] bg-warn" title="Noch nicht gespeichert" />}
           </Knopf>
           <Knopf art="licht" onClick={() => setExportieren(true)}>
             <Download size={14} /> Exportieren

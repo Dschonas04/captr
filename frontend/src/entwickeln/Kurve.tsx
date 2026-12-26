@@ -129,11 +129,11 @@ export default function Kurve({
             key={x.k}
             onClick={() => setKanal(x.k)}
             className={cx(
-              "flex h-6 items-center gap-1.5 rounded px-2 text-[11.5px]",
-              kanal === x.k ? "bg-feld-hell text-text" : "text-text-3 hover:text-text-2",
+              "flex h-6 items-center gap-1.5 rounded px-2 text-s",
+              kanal === x.k ? "bg-auswahl text-text" : "text-text-3 hover:text-text-2",
             )}
           >
-            <span className="h-2 w-2 rounded-full" style={{ background: x.farbe }} />
+            <span className="h-2 w-2 rounded-[2px]" style={{ background: x.farbe }} />
             {x.name}
           </button>
         ))}
@@ -141,7 +141,7 @@ export default function Kurve({
       <svg
         ref={svg}
         viewBox={`-4 -4 ${G + 8} ${G + 8}`}
-        className="aspect-square w-full touch-none select-none rounded bg-[#151515]"
+        className="aspect-square w-full touch-none select-none rounded bg-buehne"
         onPointerDown={runter}
         onPointerMove={bewegen}
         onPointerUp={hoch}
@@ -150,19 +150,19 @@ export default function Kurve({
         aria-label="Gradationskurve"
       >
         {[0.25, 0.5, 0.75].map((t) => (
-          <g key={t} stroke="#2a2a2a" strokeWidth={1}>
+          <g key={t} stroke="var(--color-linie)" strokeWidth={1}>
             <line x1={t * G} y1={0} x2={t * G} y2={G} />
             <line x1={0} y1={t * G} x2={G} y2={t * G} />
           </g>
         ))}
         {huegel && <path d={huegel} fill={farbe} opacity={0.09} />}
-        <line x1={0} y1={G} x2={G} y2={0} stroke="#333" strokeWidth={1} strokeDasharray="3 4" />
+        <line x1={0} y1={G} x2={G} y2={0} stroke="var(--color-linie-2)" strokeWidth={1} strokeDasharray="3 4" />
         <path d={pfad} fill="none" stroke={farbe} strokeWidth={1.6} />
         {punkte.map(([x, y], i) => (
-          <circle key={i} cx={x * G} cy={(1 - y) * G} r={4} fill="#151515" stroke={farbe} strokeWidth={1.5} />
+          <circle key={i} cx={x * G} cy={(1 - y) * G} r={4} fill="var(--color-buehne)" stroke={farbe} strokeWidth={1.5} />
         ))}
       </svg>
-      <p className="mt-1.5 text-[11px] text-text-3">Klicken setzt Punkte · Doppelklick entfernt · Doppelklick ins Leere setzt zurück</p>
+      <p className="mt-1.5 text-xs text-text-3">Klicken setzt Punkte · Doppelklick entfernt · Doppelklick ins Leere setzt zurück</p>
     </div>
   );
 }
@@ -183,7 +183,7 @@ export function HistogrammAnzeige({ h }: { h: Histogramm | null }) {
     return { r: pfad(h.r), g: pfad(h.g), b: pfad(h.b), tiefen, lichter };
   }, [h]);
   return (
-    <div className="relative h-[100px] w-full overflow-hidden rounded bg-[#151515]">
+    <div className="relative h-[100px] w-full overflow-hidden rounded bg-buehne">
       {pfade && (
         <svg viewBox="0 0 256 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" style={{ mixBlendMode: "screen" }}>
           <path d={pfade.r} fill="#d4493d" opacity={0.75} style={{ mixBlendMode: "screen" }} />
@@ -191,8 +191,8 @@ export function HistogrammAnzeige({ h }: { h: Histogramm | null }) {
           <path d={pfade.b} fill="#3f78d6" opacity={0.75} style={{ mixBlendMode: "screen" }} />
         </svg>
       )}
-      {pfade && pfade.tiefen > 0.004 && <span className="absolute left-1 top-1 h-2 w-2 rounded-sm bg-[#4f8fd9]" title="Tiefen abgeschnitten" />}
-      {pfade && pfade.lichter > 0.004 && <span className="absolute right-1 top-1 h-2 w-2 rounded-sm bg-white" title="Lichter abgeschnitten" />}
+      {pfade && pfade.tiefen > 0.004 && <span className="absolute left-1 top-1 h-2 w-2 rounded-[2px] bg-[#4f8fd9]" title="Tiefen abgeschnitten" />}
+      {pfade && pfade.lichter > 0.004 && <span className="absolute right-1 top-1 h-2 w-2 rounded-[2px] bg-white" title="Lichter abgeschnitten" />}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { Kontextmenue } from "./lr";
 import { Settings } from "lucide-react";
 import Bibliothek from "./bibliothek/Bibliothek";
 import Entwickeln from "./entwickeln/Entwickeln";
-import { Knopf, Laedt, Meldungen, Rueckfragen, SymbolKnopf, cx, eingabe } from "./ui";
+import { Feld, Hinweis, Knopf, Laedt, Meldungen, Rueckfragen, SymbolKnopf, cx, eingabe } from "./ui";
 
 // Konva und die Leinwand erst laden, wenn jemand sie oeffnet
 const Leinwaende = lazy(() => import("./leinwand/Leinwaende"));
@@ -27,7 +27,7 @@ function Anmeldung({ onFertig }: { onFertig: () => void }) {
   return (
     <div className="flex h-full items-center justify-center p-6">
       <form
-        className="w-full max-w-xs space-y-4"
+        className="w-full max-w-sm space-y-4 rounded-lg border border-linie bg-feld p-6"
         onSubmit={async (e) => {
           e.preventDefault();
           try {
@@ -39,8 +39,10 @@ function Anmeldung({ onFertig }: { onFertig: () => void }) {
         }}
       >
         <Logo />
-        <input className={eingabe} type="password" autoFocus placeholder="Kennwort" value={kennwort} onChange={(e) => setKennwort(e.target.value)} />
-        {fehler && <p className="text-[12px] text-gefahr">{fehler}</p>}
+        <Feld name="Kennwort">
+          <input className={eingabe} type="password" autoFocus value={kennwort} onChange={(e) => setKennwort(e.target.value)} />
+        </Feld>
+        {fehler && <Hinweis schlecht>{fehler}</Hinweis>}
         <Knopf art="licht" className="w-full">
           Anmelden
         </Knopf>
@@ -52,8 +54,8 @@ function Anmeldung({ onFertig }: { onFertig: () => void }) {
 function Logo() {
   return (
     <a href="#/" className="flex items-center gap-2" aria-label="Captr">
-      <img src="/favicon.svg" width="20" height="20" alt="" className="rounded-[5px]" />
-      <span className="text-[15px] font-semibold tracking-tight">Captr</span>
+      <img src="/favicon.svg" width="22" height="22" alt="" />
+      <span className="text-l font-semibold">Captr</span>
     </a>
   );
 }
@@ -98,36 +100,38 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-[52px] shrink-0 items-center gap-4 border-b border-black/60 bg-[#101010] px-4">
-        <div className="flex flex-col justify-center">
+      <header className="flex h-12 shrink-0 items-stretch gap-3 border-b border-linie bg-leiste px-3 sm:gap-6 sm:px-4">
+        <div className="flex items-center max-sm:[&_span]:hidden">
           <Logo />
+        </div>
+        <nav className="flex items-stretch" aria-label="Module">
+          {reiter.map((r) => (
+            <a
+              key={r.name}
+              href={r.href}
+              aria-current={r.an ? "page" : undefined}
+              className={cx(
+                "flex items-center border-y-2 border-transparent px-2 text-b font-medium transition-colors sm:px-3",
+                r.an ? "border-b-licht text-text" : "text-text-2 hover:text-text",
+              )}
+            >
+              {r.name}
+            </a>
+          ))}
+        </nav>
+        <div className="ml-auto flex min-w-0 items-center gap-3">
           {ssoStatus?.nutzer && (
-            <span className="ml-7 mt-0.5 text-[11px] leading-none text-text-3">
+            <span className="truncate text-m text-text-2 max-sm:hidden">
               {ssoStatus.nutzer.name || ssoStatus.nutzer.nutzer} ·{" "}
-              <a className="hover:text-text-2" href="/sso/abmelden">
+              <a className="hover:text-text hover:underline" href="/sso/abmelden">
                 Abmelden
               </a>
             </span>
           )}
+          <SymbolKnopf onClick={() => setEinstellungen(true)} aria-label="Einstellungen" title="Einstellungen">
+            <Settings size={16} />
+          </SymbolKnopf>
         </div>
-        {/* Modulwahl rechts, durch Striche getrennt */}
-        <nav className="ml-auto flex items-center" aria-label="Module">
-          {reiter.map((r, i) => (
-            <span key={r.name} className="flex items-center">
-              {i > 0 && <span className="px-2.5 text-[15px] text-text-3/50" aria-hidden>|</span>}
-              <a
-                href={r.href}
-                aria-current={r.an ? "page" : undefined}
-                className={cx("text-[15.5px] tracking-tight transition-colors", r.an ? "font-medium text-text" : "text-text-3 hover:text-text-2")}
-              >
-                {r.name}
-              </a>
-            </span>
-          ))}
-        </nav>
-        <SymbolKnopf className="ml-2" onClick={() => setEinstellungen(true)} aria-label="Einstellungen" title="Einstellungen">
-          <Settings size={16} />
-        </SymbolKnopf>
       </header>
       {einstellungen && <SSODialog status={ssoStatus} onSchliessen={() => setEinstellungen(false)} />}
       <main className="min-h-0 flex-1">
@@ -150,8 +154,11 @@ export default function App() {
 
 function OhneBild() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-text-2">
-      <p className="text-[14px]">Wähle in der Bibliothek ein Foto zum Entwickeln.</p>
+    <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center text-b text-text-2">
+      <div>
+        <h1 className="mb-1 text-l font-semibold text-text">Kein Foto gewählt</h1>
+        <p>Wähle in der Bibliothek ein Foto zum Entwickeln.</p>
+      </div>
       <a href="#/">
         <Knopf art="rahmen">Zur Bibliothek</Knopf>
       </a>

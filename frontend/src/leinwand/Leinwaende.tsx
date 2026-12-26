@@ -45,7 +45,7 @@ function Neu({ onSchliessen }: { onSchliessen: () => void }) {
               }}
               className={cx(
                 "flex items-center gap-3 rounded-md border px-3 py-2 text-left",
-                b === f.b && h === f.h ? "border-licht/70 bg-licht/8" : "border-linie hover:border-text-3",
+                b === f.b && h === f.h ? "border-licht bg-auswahl" : "border-linie hover:border-text-3",
               )}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center">
@@ -55,8 +55,8 @@ function Neu({ onSchliessen }: { onSchliessen: () => void }) {
                 />
               </span>
               <span>
-                <span className="block text-[12.5px] text-text">{f.name}</span>
-                <span className="zahl block text-[11px] text-text-3">
+                <span className="block text-m font-medium text-text">{f.name}</span>
+                <span className="zahl block text-s text-text-2">
                   {f.b} × {f.h}
                 </span>
               </span>
@@ -93,11 +93,11 @@ export default function Leinwaende() {
   }, []);
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-6xl p-6">
-        <div className="mb-6 flex items-end justify-between gap-4">
+      <div className="p-4 sm:px-8 sm:py-6">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div>
-            <h1 className="text-[20px] font-semibold">Leinwand</h1>
-            <p className="mt-1 max-w-xl text-[13px] text-text-2">
+            <h1 className="text-xl font-semibold">Leinwand</h1>
+            <p className="mt-1 max-w-xl text-b text-text-2">
               Fotos zusammensetzen, freistellen, Formen und Pinselstriche darüberlegen. Die Leinwand stammt aus dem
               Open-Source-Projekt ArtCraft.
             </p>
@@ -109,39 +109,37 @@ export default function Leinwaende() {
         {!liste ? (
           <Laedt />
         ) : liste.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-linie py-16 text-center">
-            <Layers size={30} strokeWidth={1.5} className="text-licht-hell" />
-            <p className="text-[13px] text-text-2">Noch keine Leinwand angelegt.</p>
-            <Knopf art="rahmen" onClick={() => setNeu(true)}>
-              <Plus size={14} /> Neue Leinwand
-            </Knopf>
+          <div className="rounded-lg border border-dashed border-linie-2 bg-flaeche px-6 py-8 text-center text-b text-text-2">
+            <h2 className="mb-1 text-l font-semibold text-text">Noch keine Leinwand</h2>
+            <p>Oben rechts über „Neue Leinwand“ anlegen.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-3">
             {liste.map((l) => (
-              <div key={l.id} className="group overflow-hidden rounded-lg border border-linie bg-flaeche hover:border-text-3">
-                <a href={`#/leinwand/${l.id}`} className="flex aspect-[4/3] items-center justify-center bg-[#121212] p-3">
+              <div key={l.id} className="group overflow-hidden rounded-lg border border-linie bg-feld hover:border-text-3">
+                <a href={`#/leinwand/${l.id}`} className="relative flex aspect-[4/3] items-center justify-center bg-buehne p-3 text-text-3">
                   <img
                     src={`/api/leinwaende/${l.id}/vorschau?v=${encodeURIComponent(l.geaendert)}`}
                     alt=""
                     className="max-h-full max-w-full object-contain shadow-lg"
-                    onError={(e) => ((e.target as HTMLImageElement).style.visibility = "hidden")}
+                    onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
                   />
+                  <Layers size={24} strokeWidth={1.5} className="hidden [img[style]+&]:block" aria-hidden />
                 </a>
                 <div className="flex items-center gap-2 px-3 py-2.5">
                   <a href={`#/leinwand/${l.id}`} className="min-w-0 flex-1">
-                    <div className="truncate text-[13px] text-text">{l.name}</div>
-                    <div className="zahl text-[11px] text-text-3">
+                    <div className="truncate text-b font-medium text-text">{l.name}</div>
+                    <div className="zahl text-s text-text-2">
                       {l.breite} × {l.hoehe} · {formatiereDatum(l.geaendert)}
                     </div>
                   </a>
                   <button
-                    className="p-1 text-text-3 opacity-0 hover:text-gefahr group-hover:opacity-100"
+                    className="p-1 text-text-3 hover:text-text"
                     aria-label={`${l.name} löschen`}
                     onClick={() =>
                       frage({
                         title: "Leinwand löschen?",
-                        message: `„${l.name}" wird endgültig entfernt.`,
+                        message: `„${l.name}“ wird endgültig entfernt.`,
                         primaryActionText: "Löschen",
                         onPrimaryAction: async () => {
                           await api.leinwandLoeschen(l.id);

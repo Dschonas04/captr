@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Ban, Download, Flag, Grid3x3, ImagePlus, Maximize2, Search, SlidersHorizontal, Trash2, Upload, X } from "lucide-react";
+import { Ban, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download, Flag, Grid3x3, ImagePlus, Maximize2, Search, SlidersHorizontal, Trash2, Upload, X } from "lucide-react";
 import {
   api,
   formatiereBelichtung,
@@ -60,7 +60,7 @@ export function Fortschrittsbalken({ f }: { f: Hochladefortschritt | null }) {
   return (
     <div className="fixed inset-x-0 top-0 z-[100002]">
       <div className="h-[2px] bg-licht transition-[width] duration-200" style={{ width: `${Math.max(3, gesamt * 100)}%` }} />
-      <div className="absolute right-3 top-2 rounded-md border border-linie bg-feld px-3 py-1.5 text-[12px] text-text-2 shadow-xl">
+      <div className="absolute right-3 top-2 rounded-md border border-linie bg-feld px-3 py-1.5 text-s text-text-2 shadow-xl">
         {f.anteil >= 1 ? "Entwickle" : "Lade"} {f.nummer}/{f.anzahl} · <span className="text-text">{f.datei}</span>
       </div>
     </div>
@@ -120,27 +120,20 @@ function Zelle({
       onDoubleClick={onDoppel}
       onContextMenu={onKontext}
       className={cx(
-        "group relative flex cursor-default select-none flex-col overflow-hidden rounded-[3px] transition-colors",
-        haupt ? "bg-[#4b4b4b]" : gewaehlt ? "bg-[#3c3c3c]" : "bg-[#2a2a2a] hover:bg-[#323232]",
+        "group relative flex cursor-default select-none flex-col overflow-hidden rounded transition-colors",
+        haupt ? "bg-gewaehlt" : gewaehlt ? "bg-auswahl" : "bg-feld hover:bg-hover",
       )}
-      style={{ width: groesse, height: hoehe, boxShadow: farbe ? `inset 0 0 0 2px ${farbe}` : "inset 0 1px 0 rgba(255,255,255,0.05)" }}
+      style={{ width: groesse, height: hoehe }}
     >
-      {/* laufende Nummer wie auf einem Kontaktabzug */}
-      <span
-        className="zahl pointer-events-none absolute left-1.5 top-0 font-bold leading-none text-white/[0.07]"
-        style={{ fontSize: Math.max(22, groesse * 0.24) }}
-        aria-hidden
-      >
-        {nummer}
-      </span>
-      <div className="relative z-[1] flex h-5 items-center gap-1 px-2 pt-1 text-[10.5px] text-text-3">
-        <span className="min-w-0 flex-1 truncate opacity-0 transition-opacity group-hover:opacity-100" title={b.name}>
+      <div className="flex h-6 items-center gap-1.5 px-2 pt-1 text-xs text-text-3">
+        <span className="zahl">{nummer}</span>
+        <span className="min-w-0 flex-1 truncate" title={b.name}>
           {b.name}
         </span>
-        {b.art === "raw" && <span className="rounded-[2px] bg-black/45 px-1 text-[8.5px] font-semibold tracking-wider text-text-2">RAW</span>}
-        {b.bearbeitet && <SlidersHorizontal size={10} className="text-licht-hell" aria-label="bearbeitet" />}
+        {b.art === "raw" && <span>RAW</span>}
+        {b.bearbeitet && <SlidersHorizontal size={11} className="shrink-0 text-text" aria-label="bearbeitet" />}
       </div>
-      <div className="relative z-[1] flex min-h-0 flex-1 items-center justify-center px-2.5">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-2.5">
         <img
           src={miniUrl(b)}
           alt={b.name}
@@ -148,14 +141,17 @@ function Zelle({
           decoding="async"
           draggable={false}
           className={cx(
-            "max-h-full max-w-full object-contain shadow-[0_3px_10px_rgba(0,0,0,0.65)] outline outline-1 outline-black/40",
+            "max-h-full max-w-full object-contain shadow-[0_3px_10px_rgba(0,0,0,0.65)]",
             b.markierung === -1 && "opacity-30",
           )}
         />
       </div>
-      <div className="relative z-[1] flex h-7 items-center justify-between gap-1 px-2">
+      <div className="flex h-7 items-center justify-between gap-1 px-2">
         <Sterne wert={b.bewertung} klein />
-        <Markierung m={b.markierung} />
+        <span className="flex items-center gap-1.5">
+          {farbe && <span className="h-2 w-2 rounded-[2px]" style={{ background: farbe }} title={FARBEN.find((f) => f.wert === b.farbe)?.name} />}
+          <Markierung m={b.markierung} />
+        </span>
       </div>
     </div>
   );
@@ -165,7 +161,7 @@ function Zelle({
 
 function Lupe({ b }: { b: Bild }) {
   return (
-    <div className="relative flex h-full items-center justify-center bg-[#0e0e0e] p-6">
+    <div className="relative flex h-full items-center justify-center bg-buehne p-6">
       <img
         key={b.id}
         src={vorschauUrl(b)}
@@ -173,8 +169,8 @@ function Lupe({ b }: { b: Bild }) {
         draggable={false}
         className={cx("max-h-full max-w-full object-contain shadow-[0_6px_30px_rgba(0,0,0,0.7)]", b.markierung === -1 && "opacity-40")}
       />
-      <div className="pointer-events-none absolute left-4 top-3 space-y-0.5 text-[12px] leading-snug text-text-2 [text-shadow:0_1px_2px_#000]">
-        <div className="text-[13px] text-text">{b.name}</div>
+      <div className="pointer-events-none absolute left-4 top-3 space-y-0.5 text-s leading-snug text-text-2 [text-shadow:0_1px_2px_#000]">
+        <div className="text-m text-text">{b.name}</div>
         <div className="zahl">
           {b.breite} × {b.hoehe}
           {datumVon(b) && ` · ${formatiereDatum(b.aufgenommen || b.angelegt)}`}
@@ -190,31 +186,43 @@ function Lupe({ b }: { b: Bild }) {
 function Filterleiste({ anzahl }: { anzahl: number }) {
   const { filter, setzeFilter } = useBibliothek();
   const [suche, setSuche] = useState(filter.suche ?? "");
+  // Wird der Filter von aussen geleert („Alles zeigen“), muss auch das Feld leer werden,
+  // sonst setzt die Verzoegerung die alte Suche gleich wieder.
+  const gesetzt = useRef(filter.suche ?? "");
   useEffect(() => {
-    const t = setTimeout(() => suche !== (filter.suche ?? "") && setzeFilter({ suche }), 250);
+    if ((filter.suche ?? "") === gesetzt.current) return;
+    gesetzt.current = filter.suche ?? "";
+    setSuche(gesetzt.current);
+  }, [filter.suche]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (suche === (filter.suche ?? "")) return;
+      gesetzt.current = suche;
+      setzeFilter({ suche });
+    }, 250);
     return () => clearTimeout(t);
   }, [suche, filter.suche, setzeFilter]);
   const seg = (aktiv: boolean) =>
-    cx("h-6 rounded-[3px] px-2 text-[11.5px] transition-colors", aktiv ? "bg-[#3d3d3d] text-text" : "text-text-2 hover:text-text");
+    cx("h-7 rounded-md px-2 text-m transition-colors", aktiv ? "bg-auswahl text-text" : "text-text-2 hover:text-text");
   const gefiltert = Boolean(filter.bewertung || filter.markierung || filter.art || filter.farbe || filter.suche);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-black/50 bg-[#1c1c1c] px-3 py-1.5">
-      <span className="text-[11.5px] text-text-3">Bibliotheksfilter</span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-linie bg-leiste px-3 py-1.5">
       <div className="relative">
         <Search size={13} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-text-3" />
         <input
-          className={cx(eingabe, "h-7 w-48 pl-7 text-[12px]")}
-          placeholder="Text: Name, Kamera, Objektiv"
+          className={cx(eingabe, "h-7 w-44 pl-7 text-m")}
+          placeholder="Name, Kamera …"
+          aria-label="Suche nach Name, Kamera, Objektiv"
           value={suche}
           onChange={(e) => setSuche(e.target.value)}
           onKeyDown={(e) => e.stopPropagation()}
         />
       </div>
       <div className="flex items-center gap-1.5">
-        <span className="text-[11.5px] text-text-3">Bewertung ≥</span>
+        <span className="text-m text-text-2">ab</span>
         <Sterne wert={filter.bewertung ?? 0} onChange={(v) => setzeFilter({ bewertung: v })} />
       </div>
-      <div className="flex rounded-[4px] bg-[#262626] p-[2px]">
+      <div className="flex flex-wrap gap-0.5">
         {(
           [
             ["", "Alle"],
@@ -229,10 +237,7 @@ function Filterleiste({ anzahl }: { anzahl: number }) {
         ))}
       </div>
       <button
-        className={cx(
-          "h-6 rounded-[4px] border px-2 text-[10.5px] font-semibold tracking-wider",
-          filter.art === "raw" ? "border-licht/60 text-licht-hell" : "border-linie text-text-3 hover:text-text-2",
-        )}
+        className={seg(filter.art === "raw")}
         onClick={() => setzeFilter({ art: filter.art === "raw" ? "" : "raw" })}
         aria-pressed={filter.art === "raw"}
       >
@@ -247,8 +252,8 @@ function Filterleiste({ anzahl }: { anzahl: number }) {
             aria-pressed={filter.farbe === f.wert}
             onClick={() => setzeFilter({ farbe: filter.farbe === f.wert ? "" : f.wert })}
             className={cx(
-              "h-3 w-3 rounded-[2px] transition-transform hover:scale-110",
-              filter.farbe === f.wert ? "ring-2 ring-white/80 ring-offset-2 ring-offset-[#1c1c1c]" : "opacity-70",
+              "h-3 w-3 rounded transition-transform hover:scale-110",
+              filter.farbe === f.wert ? "ring-2 ring-white/80 ring-offset-2 ring-offset-leiste" : "opacity-70",
             )}
             style={{ background: f.css }}
           />
@@ -256,16 +261,18 @@ function Filterleiste({ anzahl }: { anzahl: number }) {
       </div>
       {gefiltert && (
         <button
-          className="flex items-center gap-1 text-[11.5px] text-text-3 hover:text-text"
+          className="flex h-7 w-7 items-center justify-center rounded-md text-text-2 hover:bg-hover hover:text-text"
+          title="Filter zurücksetzen"
+          aria-label="Filter zurücksetzen"
           onClick={() => {
             setSuche("");
             setzeFilter({ bewertung: 0, markierung: "", art: "", farbe: "", suche: "" });
           }}
         >
-          <X size={12} /> Ohne
+          <X size={14} />
         </button>
       )}
-      <span className="zahl ml-auto text-[11.5px] text-text-3">{anzahl} Fotos</span>
+      <span className="zahl ml-auto text-m text-text-2">{anzahl} Fotos</span>
     </div>
   );
 }
@@ -275,7 +282,7 @@ function Filterleiste({ anzahl }: { anzahl: number }) {
 function Eintrag({ name, zahl, an, onKlick, einzug = 0, aufklapper }: { name: string; zahl: number; an: boolean; onKlick: () => void; einzug?: number; aufklapper?: ReactNode }) {
   return (
     <div
-      className={cx("flex h-[26px] cursor-default items-center gap-1.5 rounded-[2px] pr-2 text-[12.5px]", an ? "bg-[#3d3d3d] text-text" : "text-text-2 hover:bg-white/[0.04] hover:text-text")}
+      className={cx("flex h-7 cursor-default items-center gap-1.5 rounded-md pr-2 text-m", an ? "bg-auswahl text-text" : "text-text-2 hover:bg-hover hover:text-text")}
       style={{ paddingLeft: 8 + einzug * 14 }}
       onClick={onKlick}
       role="button"
@@ -283,7 +290,7 @@ function Eintrag({ name, zahl, an, onKlick, einzug = 0, aufklapper }: { name: st
     >
       <span className="flex w-3 justify-center">{aufklapper}</span>
       <span className="min-w-0 flex-1 truncate">{name}</span>
-      <span className="zahl text-[11.5px] text-text-3">{zahl}</span>
+      <span className="zahl text-s text-text-3">{zahl}</span>
     </div>
   );
 }
@@ -318,14 +325,14 @@ function Katalog({ bilder }: { bilder: Bild[] }) {
 
   return (
     <>
-      <Panel titel="Katalog" seite="links">
+      <Panel titel="Katalog">
         <Eintrag name="Alle Fotos" zahl={bilder.length} an={sammlung === "alle"} onKlick={() => setzeSammlung("alle")} />
         <Eintrag name="Letzter Import" zahl={zaehle((b) => tag(b.angelegt) === zuletzt)} an={sammlung === "zuletzt"} onKlick={() => setzeSammlung("zuletzt")} />
         <Eintrag name="Bearbeitet" zahl={zaehle((b) => b.bearbeitet)} an={sammlung === "bearbeitet"} onKlick={() => setzeSammlung("bearbeitet")} />
         <Eintrag name="Unbearbeitet" zahl={zaehle((b) => !b.bearbeitet)} an={sammlung === "unbearbeitet"} onKlick={() => setzeSammlung("unbearbeitet")} />
       </Panel>
-      <Panel titel="Nach Datum" seite="links">
-        {jahre.length === 0 && <p className="px-2 text-[12px] text-text-3">Noch keine Fotos</p>}
+      <Panel titel="Nach Datum">
+        {jahre.length === 0 && <p className="px-2 text-s text-text-3">Noch keine Fotos</p>}
         {jahre.map(([j, monate]) => {
           const offen = offeneJahre.includes(j);
           return (
@@ -358,7 +365,7 @@ function Katalog({ bilder }: { bilder: Bild[] }) {
           );
         })}
       </Panel>
-      <Panel titel="Nach Kamera" seite="links" offen={false}>
+      <Panel titel="Nach Kamera" offen={false}>
         {kameras.map(([k, n]) => (
           <Eintrag key={k} name={k} zahl={n} an={sammlung === "kamera:" + k} onKlick={() => setzeSammlung("kamera:" + k)} />
         ))}
@@ -371,9 +378,9 @@ function Katalog({ bilder }: { bilder: Bild[] }) {
 
 function Zeile({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[92px_1fr] items-center gap-2 py-[3px] text-[12px]">
-      <span className="truncate text-right text-text-3">{name}</span>
-      <span className="min-w-0 truncate text-text-2">{children}</span>
+    <div className="grid grid-cols-[92px_1fr] items-center gap-2 py-[3px] text-m">
+      <span className="truncate text-text-2">{name}</span>
+      <span className="min-w-0 truncate text-text">{children}</span>
     </div>
   );
 }
@@ -382,7 +389,7 @@ function Metadaten({ b, alle }: { b: Bild; alle: string[] }) {
   const aendere = useBibliothek((s) => s.aendere);
   return (
     <Panel titel="Metadaten">
-      {alle.length > 1 && <p className="mb-2 text-[11.5px] text-licht-hell">{alle.length} Fotos gewählt: Bewertung, Markierung und Farbe gelten für alle</p>}
+      {alle.length > 1 && <p className="mb-2 text-s text-text-2">{alle.length} Fotos gewählt: Bewertung, Markierung und Farbe gelten für alle</p>}
       <Zeile name="Dateiname">
         <span title={b.name}>{b.name}</span>
       </Zeile>
@@ -407,7 +414,7 @@ function Metadaten({ b, alle }: { b: Bild; alle: string[] }) {
               title={f.name}
               aria-label={`Farbe ${f.name}`}
               onClick={() => aendere(alle, { farbe: b.farbe === f.wert ? "" : f.wert })}
-              className={cx("h-3 w-3 rounded-[2px]", b.farbe === f.wert ? "ring-2 ring-white/80 ring-offset-1 ring-offset-flaeche" : "opacity-55 hover:opacity-100")}
+              className={cx("h-3 w-3 rounded", b.farbe === f.wert ? "ring-2 ring-white/80 ring-offset-1 ring-offset-flaeche" : "opacity-55 hover:opacity-100")}
               style={{ background: f.css }}
             />
           ))}
@@ -442,27 +449,27 @@ function Schnellentwicklung({ ids }: { ids: string[] }) {
   const schritt = (k: "belichtung" | "kontrast" | "lichter" | "tiefen" | "klarheit" | "dynamik", d: number, was: string) =>
     void aufAlle(ids, (alt) => ({ ...alt, [k]: Math.max(k === "belichtung" ? -5 : -100, Math.min(k === "belichtung" ? 5 : 100, Math.round(((alt[k] as number) + d) * 100) / 100)) }), was);
   const zeile = (name: string, k: Parameters<typeof schritt>[0], gross: number, klein: number, einheit = "") => (
-    <div className="grid grid-cols-[78px_repeat(4,1fr)] items-center gap-1 py-[2px] text-[12px]">
-      <span className="truncate text-right text-text-3">{name}</span>
+    <div className="grid grid-cols-[78px_repeat(4,1fr)] items-center gap-1 py-[2px] text-m">
+      <span className="truncate text-text-2">{name}</span>
       {[-gross, -klein, klein, gross].map((d, i) => (
         <button
           key={i}
-          className="h-6 rounded-[3px] bg-[#2b2b2b] text-[11px] text-text-2 hover:bg-[#363636] hover:text-text"
+          className="flex h-6 items-center justify-center rounded border border-linie bg-feld text-text-2 hover:bg-hover hover:text-text"
           onClick={() => schritt(k, d, `${name} ${d > 0 ? "+" : "−"}${String(Math.abs(d)).replace(".", ",")}${einheit}`)}
           title={`${name} ${d > 0 ? "+" : ""}${d}${einheit}`}
         >
-          {i < 2 ? (i === 0 ? "◀◀" : "◀") : i === 2 ? "▶" : "▶▶"}
+          {[<ChevronsLeft size={14} />, <ChevronLeft size={14} />, <ChevronRight size={14} />, <ChevronsRight size={14} />][i]}
         </button>
       ))}
     </div>
   );
   return (
     <Panel titel="Schnellentwicklung" offen={false}>
-      {ids.length > 1 && <p className="mb-2 text-[11.5px] text-licht-hell">Wirkt auf {ids.length} Fotos</p>}
-      <div className="grid grid-cols-[78px_1fr] items-center gap-1 pb-1.5 text-[12px]">
-        <span className="text-right text-text-3">Vorgabe</span>
+      {ids.length > 1 && <p className="mb-2 text-s text-text-2">Wirkt auf {ids.length} Fotos</p>}
+      <div className="grid grid-cols-[78px_1fr] items-center gap-1 pb-1.5 text-m">
+        <span className="text-text-2">Vorgabe</span>
         <select
-          className="h-7 rounded-[3px] border border-linie bg-[#262626] px-1.5 text-[12px] text-text-2 outline-none"
+          className="h-7 rounded-md border border-linie-2 bg-feld px-1.5 text-m text-text outline-none focus:border-licht"
           value=""
           onChange={(e) => {
             const v = vorgaben[Number(e.target.value)];
@@ -484,12 +491,12 @@ function Schnellentwicklung({ ids }: { ids: string[] }) {
       {zeile("Klarheit", "klarheit", 20, 5)}
       {zeile("Dynamik", "dynamik", 20, 5)}
       <div className="mt-2 flex gap-1.5">
-        <Knopf art="rahmen" className="h-7 flex-1 px-2 text-[12px]" onClick={() => void aufAlle(ids, (alt, en) => mitAutomatik(alt, en), "Automatisch")}>
+        <Knopf art="rahmen" className="h-7 flex-1 px-2 text-s" onClick={() => void aufAlle(ids, (alt, en) => mitAutomatik(alt, en), "Automatisch")}>
           Automatisch
         </Knopf>
         <Knopf
           art="rahmen"
-          className="h-7 flex-1 px-2 text-[12px]"
+          className="h-7 flex-1 px-2 text-s"
           onClick={() =>
             frage({
               title: ids.length > 1 ? `${ids.length} Fotos zurücksetzen?` : "Foto zurücksetzen?",
@@ -511,7 +518,7 @@ function Bearbeitungen({ b }: { b: Bild }) {
   return (
     <Panel titel="Bearbeitungen" offen={false}>
       {liste.length === 0 ? (
-        <p className="text-[12px] text-text-3">Unbearbeitet</p>
+        <p className="text-s text-text-3">Unbearbeitet</p>
       ) : (
         liste.map(([n, w]) => (
           <Zeile key={n} name={n}>
@@ -541,10 +548,10 @@ function Werkzeugleiste({
   ids: string[];
 }) {
   const { filter, setzeFilter, aendere } = useBibliothek();
-  const knopf = (an: boolean) => cx("flex h-6 w-7 items-center justify-center rounded-[3px]", an ? "bg-[#454545] text-text" : "text-text-3 hover:text-text");
+  const knopf = (an: boolean) => cx("flex h-7 w-8 items-center justify-center rounded-md", an ? "bg-auswahl text-text" : "text-text-3 hover:text-text");
   return (
-    <div className="flex h-9 shrink-0 items-center gap-3 border-t border-black/50 bg-[#1c1c1c] px-3 text-[12px] text-text-3">
-      <div className="flex rounded-[4px] bg-[#262626] p-[2px]">
+    <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-linie bg-leiste px-3 py-1.5 text-m text-text-2">
+      <div className="flex gap-0.5">
         <button className={knopf(ansicht === "raster")} onClick={() => setAnsicht("raster")} title="Rasteransicht (G)" aria-label="Rasteransicht">
           <Grid3x3 size={14} />
         </button>
@@ -553,9 +560,9 @@ function Werkzeugleiste({
         </button>
       </div>
       <label className="flex items-center gap-1.5">
-        Sortieren:
+        Sortieren
         <select
-          className="h-6 rounded-[3px] border border-linie bg-[#262626] px-1.5 text-[12px] text-text-2 outline-none"
+          className="h-7 rounded-md border border-linie-2 bg-feld px-1.5 text-m text-text outline-none focus:border-licht"
           value={filter.ordnung ?? "aufgenommen"}
           onChange={(e) => setzeFilter({ ordnung: e.target.value as never })}
         >
@@ -566,7 +573,7 @@ function Werkzeugleiste({
         </select>
       </label>
       {aktiv && (
-        <div className="flex items-center gap-2 border-l border-linie pl-3">
+        <div className="flex items-center gap-2 md:border-l md:border-linie md:pl-3">
           <SymbolKnopf className="h-6 w-6" aktiv={aktiv.markierung === 1} title="Auswählen (P)" onClick={() => aendere(ids, { markierung: aktiv.markierung === 1 ? 0 : 1 })}>
             <Flag size={13} />
           </SymbolKnopf>
@@ -581,7 +588,7 @@ function Werkzeugleiste({
                 title={f.name}
                 aria-label={`Farbe ${f.name}`}
                 onClick={() => aendere(ids, { farbe: aktiv.farbe === f.wert ? "" : f.wert })}
-                className={cx("h-3 w-3 rounded-[2px]", aktiv.farbe === f.wert ? "ring-2 ring-white/80 ring-offset-1 ring-offset-[#1c1c1c]" : "opacity-55 hover:opacity-100")}
+                className={cx("h-3 w-3 rounded", aktiv.farbe === f.wert ? "ring-2 ring-white/80 ring-offset-1 ring-offset-leiste" : "opacity-55 hover:opacity-100")}
                 style={{ background: f.css }}
               />
             ))}
@@ -617,7 +624,7 @@ export default function Bibliothek() {
   const [ansicht, setAnsicht] = useState<"raster" | "lupe">("raster");
   const [groesse, setGroesse] = useState(() => {
     try {
-      return Number(localStorage.getItem("captr-kachel")) || 180;
+      return Number(localStorage.getItem("captr-kachel")) || (innerWidth < 768 ? 150 : 180);
     } catch {
       return 180;
     }
@@ -781,7 +788,7 @@ export default function Bibliothek() {
             ref={raster}
             role="grid"
             aria-label="Fotos"
-            className={cx("min-h-0 flex-1 bg-[#161616]", ansicht === "raster" ? "overflow-y-auto p-2.5" : "overflow-hidden")}
+            className={cx("min-h-0 flex-1", ansicht === "raster" ? "overflow-y-auto p-2.5" : "overflow-hidden")}
           >
             {!geladen ? (
               <div className="p-6">
@@ -833,7 +840,7 @@ export default function Bibliothek() {
                     <Download size={14} />
                   </Knopf>
                 </a>
-                <Knopf art="gefahr" onClick={() => loeschen(alle)} title="Löschen (Entf)" aria-label="Löschen">
+                <Knopf art="gefahr" className="px-2 text-text-2 hover:text-text" onClick={() => loeschen(alle)} title="Löschen (Entf)" aria-label="Löschen">
                   <Trash2 size={14} />
                 </Knopf>
               </div>
@@ -848,7 +855,7 @@ export default function Bibliothek() {
               <Bearbeitungen b={aktiv} />
             </>
           ) : (
-            <p className="p-4 text-[12px] text-text-3">Foto anklicken, um Bewertung, Markierung und Aufnahmedaten zu sehen.</p>
+            <p className="p-4 text-s text-text-3">Foto anklicken, um Bewertung, Markierung und Aufnahmedaten zu sehen.</p>
           )}
         </Seitenleiste>
       </div>
@@ -864,11 +871,11 @@ export default function Bibliothek() {
       />
 
       {ziehen && (
-        <div className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-xl border-2 border-dashed border-licht/70 bg-black/60">
-          <div className="flex flex-col items-center gap-2 text-licht-hell">
+        <div className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-lg border-2 border-dashed border-licht bg-black/60">
+          <div className="flex flex-col items-center gap-2 text-licht">
             <ImagePlus size={36} strokeWidth={1.5} />
-            <span className="text-[15px] font-medium">Fotos hier ablegen</span>
-            <span className="text-[12px] text-text-2">RAW, JPEG, PNG, TIFF, WebP, HEIC</span>
+            <span className="text-b font-medium">Fotos hier ablegen</span>
+            <span className="text-s text-text-2">RAW, JPEG, PNG, TIFF, WebP, HEIC</span>
           </div>
         </div>
       )}
@@ -879,8 +886,11 @@ export default function Bibliothek() {
 function Leer({ onImport, gefiltert }: { onImport: () => void; gefiltert: boolean }) {
   if (gefiltert)
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 text-text-3">
-        <p>Kein Foto passt zu Filter und Sammlung.</p>
+      <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center text-b text-text-2">
+        <div>
+          <h2 className="mb-1 text-l font-semibold text-text">Keine Treffer</h2>
+          <p>Kein Foto passt zu Filter und Sammlung.</p>
+        </div>
         <Knopf
           art="rahmen"
           onClick={() => {
@@ -893,13 +903,11 @@ function Leer({ onImport, gefiltert }: { onImport: () => void; gefiltert: boolea
       </div>
     );
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-linie bg-flaeche text-licht-hell">
-        <ImagePlus size={28} strokeWidth={1.5} />
-      </div>
+    <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+      <ImagePlus size={28} strokeWidth={1.5} className="text-text-2" />
       <div>
-        <h2 className="text-[17px] font-semibold">Noch keine Fotos</h2>
-        <p className="mt-1 max-w-sm text-[13px] text-text-2">
+        <h2 className="text-l font-semibold">Noch keine Fotos</h2>
+        <p className="mt-1 max-w-sm text-b text-text-2">
           Zieh Fotos in dieses Fenster oder wähle sie aus. Captr liest RAW-Dateien fast aller Kameras, dazu JPEG, PNG, TIFF, WebP und HEIC.
         </p>
       </div>

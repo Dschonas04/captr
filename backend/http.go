@@ -55,7 +55,7 @@ func (d *Dienst) Wege(web fs.FS) http.Handler {
 		d.anmelden(w, r)
 	})
 
-	d.sso.Wege(m, d.geschuetzt)
+	d.sso.Wege(m, d.nurVerwalter)
 
 	m.HandleFunc("GET /api/bilder", d.geschuetzt(d.bilder))
 	m.HandleFunc("POST /api/bilder", d.geschuetzt(d.hochladen))
@@ -144,6 +144,27 @@ func (d *Dienst) geschuetzt(h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+// nurVerwalter schützt die SSO-Einstellung und die Konten: Verwalter und wer
+// das Kennwort der App kennt. Ein gewöhnlicher SSO-Nutzer reicht nicht, sonst
+// könnte er den Anmeldedienst austauschen oder fremde Konten ändern.
+func (d *Dienst) nurVerwalter(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case !gleicheHerkunft(r):
+			fehler(w, http.StatusForbidden, "fremde Herkunft")
+		case d.kennwort != "" && d.kenntKennwort(r), d.sso.DarfVerwalten(r):
+			h(w, r)
+		case d.kennwort == "" && !d.sso.Geschuetzt() && d.sso.EinrichtungErlaubt(w, r):
+			h(w, r)
+		default:
+			if r.Header.Get("X-Captr") != "" {
+				bremse()
+			}
+			fehler(w, http.StatusForbidden, "nur für Verwalter")
+		}
+	}
+}
+
 // gleicheHerkunft weist schreibende Anfragen fremder Seiten ab. Ohne
 // Kennwort koennte sonst jede Webseite, die jemand im Heimnetz oeffnet,
 // Bilder loeschen oder hochladen.
@@ -178,13 +199,15 @@ func (d *Dienst) erlaubt(r *http.Request) bool {
 	if _, ok := d.sso.Wer(r); ok && d.sso.Geschuetzt() {
 		return true
 	}
+	return d.kenntKennwort(r)
+}
+
+func (d *Dienst) kenntKennwort(r *http.Request) bool {
 	if gleich(r.Header.Get("X-Captr"), d.kennwort) {
 		return true
 	}
-	if k, err := r.Cookie("captr"); err == nil && gleich(k.Value, d.merkmal()) {
-		return true
-	}
-	return false
+	k, err := r.Cookie("captr")
+	return err == nil && gleich(k.Value, d.merkmal())
 }
 
 func (d *Dienst) merkmal() string {

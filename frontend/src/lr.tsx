@@ -6,13 +6,18 @@ import { create } from "zustand";
 import { formatiereBelichtung, miniUrl, vorschauUrl, type Bild } from "./api";
 import type { Histogramm } from "./entwickeln/gpu";
 import { HistogrammAnzeige } from "./entwickeln/Kurve";
+import { ChevronDown, ChevronLeft, ChevronRight, Check, Star, X } from "lucide-react";
 import { cx, farbeCss } from "./ui";
 
 // ---------- Ein- und ausblendbare Leisten ----------
 
+// Auf dem Telefon liegen die Seitenleisten ueber dem Bild und sind anfangs zu.
+const SCHMAL = matchMedia("(max-width: 767px)").matches;
+const LEISTE = SCHMAL ? "captr-leiste-schmal-" : "captr-leiste-";
+
 function gemerkt(k: string, standard: boolean) {
   try {
-    const w = localStorage.getItem("captr-leiste-" + k);
+    const w = localStorage.getItem(LEISTE + k);
     return w === null ? standard : w === "1";
   } catch {
     return standard;
@@ -22,15 +27,17 @@ function gemerkt(k: string, standard: boolean) {
 type Leiste = "links" | "rechts" | "film";
 
 export const useLeisten = create<{ links: boolean; rechts: boolean; film: boolean; umschalten: (k: Leiste | "seiten") => void }>((set, get) => ({
-  links: gemerkt("links", true),
-  rechts: gemerkt("rechts", true),
+  links: gemerkt("links", !SCHMAL),
+  rechts: gemerkt("rechts", !SCHMAL),
   film: gemerkt("film", true),
   umschalten: (k) => {
     const s = get();
-    const neu = k === "seiten" ? { links: !(s.links || s.rechts), rechts: !(s.links || s.rechts) } : { [k]: !s[k] };
+    const neu: Partial<Record<Leiste, boolean>> = k === "seiten" ? { links: !(s.links || s.rechts), rechts: !(s.links || s.rechts) } : { [k]: !s[k] };
+    if (SCHMAL && neu.links) neu.rechts = false;
+    else if (SCHMAL && neu.rechts) neu.links = false;
     for (const [n, w] of Object.entries(neu)) {
       try {
-        localStorage.setItem("captr-leiste-" + n, w ? "1" : "0");
+        localStorage.setItem(LEISTE + n, w ? "1" : "0");
       } catch {
         /* egal */
       }
@@ -68,7 +75,7 @@ export function Seitenleiste({ seite, breite = 260, children, fuss }: { seite: "
   if (!offen)
     return (
       <button
-        className={cx("group flex w-3 shrink-0 items-center justify-center bg-flaeche text-text-3 hover:bg-feld hover:text-text-2", rand, "border-linie")}
+        className={cx("group flex w-3 shrink-0 items-center justify-center bg-flaeche max-md:w-6 text-text-3 hover:bg-feld hover:text-text-2", rand, "border-linie")}
         onClick={() => umschalten(seite)}
         title="Leiste einblenden (Tab)"
         aria-label={seite === "links" ? "Linke Leiste einblenden" : "Rechte Leiste einblenden"}
@@ -77,12 +84,18 @@ export function Seitenleiste({ seite, breite = 260, children, fuss }: { seite: "
       </button>
     );
   return (
-    <aside className={cx("relative flex shrink-0 flex-col bg-flaeche", rand, "border-linie")} style={{ width: breite }}>
+    <aside
+      className={cx("relative flex max-w-full shrink-0 flex-col bg-flaeche max-md:absolute max-md:inset-y-0 max-md:z-30 max-md:shadow-2xl", rand, "border-linie", seite === "links" ? "max-md:left-0" : "max-md:right-0")}
+      style={{ width: breite }}
+    >
+      <button className="flex h-10 shrink-0 items-center justify-between border-b border-linie px-3 text-m text-text-2 md:hidden" onClick={() => umschalten(seite)}>
+        Leiste schließen <X size={16} />
+      </button>
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">{children}</div>
       {fuss && <div className="shrink-0 border-t border-linie p-2.5">{fuss}</div>}
       <button
         className={cx(
-          "absolute top-1/2 z-10 flex h-10 w-2.5 -translate-y-1/2 items-center justify-center text-text-3 opacity-0 transition-opacity hover:text-text hover:opacity-100",
+          "absolute top-1/2 z-10 flex h-10 w-2.5 -translate-y-1/2 items-center justify-center text-text-3 opacity-0 transition-opacity hover:text-text hover:opacity-100 max-md:hidden",
           seite === "links" ? "-right-[1px]" : "-left-[1px]",
         )}
         onClick={() => umschalten(seite)}
@@ -96,28 +109,21 @@ export function Seitenleiste({ seite, breite = 260, children, fuss }: { seite: "
 }
 
 export function Dreieck({ richtung, className }: { richtung: "links" | "rechts" | "unten"; className?: string }) {
-  const d = { rechts: "M2 1 L8 5 L2 9 Z", links: "M8 1 L2 5 L8 9 Z", unten: "M1 2 L9 2 L5 8 Z" }[richtung];
-  return (
-    <svg width="9" height="9" viewBox="0 0 10 10" className={cx("shrink-0 fill-current", className)} aria-hidden>
-      <path d={d} />
-    </svg>
-  );
+  const Zeichen = { rechts: ChevronRight, links: ChevronLeft, unten: ChevronDown }[richtung];
+  return <Zeichen size={14} className={cx("shrink-0", className)} aria-hidden />;
 }
 
 // ---------- Panel ----------
 
-// Klappbares Panel. Links steht der Titel links, rechts rechtsbündig - so
-// laufen die Köpfe zur Bildmitte hin, wie man es von Fotoprogrammen kennt.
+// Klappbares Panel: Titel links, Aktionen rechts, auf beiden Seiten gleich.
 export function Panel({
   titel,
-  seite = "rechts",
   offen: anfangOffen = true,
   rechts,
   children,
   ohneRand,
 }: {
   titel: string;
-  seite?: "links" | "rechts";
   offen?: boolean;
   rechts?: ReactNode;
   children: ReactNode;
@@ -141,27 +147,15 @@ export function Panel({
     }
   };
   return (
-    <section className="border-b border-black/40">
-      <div className="flex h-8 items-center bg-[#1f1f1f] px-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-        {seite === "links" ? (
-          <>
-            <button className="flex min-w-0 flex-1 items-center gap-2 text-left text-[12.5px] text-text-2 hover:text-text" onClick={umschalten} aria-expanded={offen}>
-              <Dreieck richtung={offen ? "unten" : "rechts"} className="text-text-3" />
-              <span className="truncate">{titel}</span>
-            </button>
-            {rechts}
-          </>
-        ) : (
-          <>
-            {rechts}
-            <button className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right text-[12.5px] text-text-2 hover:text-text" onClick={umschalten} aria-expanded={offen}>
-              <span className="truncate">{titel}</span>
-              <Dreieck richtung={offen ? "unten" : "links"} className="text-text-3" />
-            </button>
-          </>
-        )}
+    <section className="border-b border-linie">
+      <div className="flex h-9 items-center gap-2 px-3">
+        <button className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left text-m font-semibold text-text" onClick={umschalten} aria-expanded={offen}>
+          <Dreieck richtung={offen ? "unten" : "rechts"} className="text-text-3" />
+          <span className="truncate">{titel}</span>
+        </button>
+        {rechts}
       </div>
-      {offen && <div className={ohneRand ? "" : "px-3.5 pb-3.5 pt-2.5"}>{children}</div>}
+      {offen && <div className={ohneRand ? "" : "px-3 pb-3 pt-1"}>{children}</div>}
     </section>
   );
 }
@@ -170,12 +164,12 @@ export function Panel({
 
 export function Navigator({ bild, rechts, children }: { bild: Bild | null | undefined; rechts?: ReactNode; children?: ReactNode }) {
   return (
-    <Panel titel="Navigator" seite="links" rechts={rechts} ohneRand>
-      <div className="relative flex aspect-[3/2] items-center justify-center bg-[#0d0d0d] p-2">
+    <Panel titel="Navigator" rechts={rechts} ohneRand>
+      <div className="relative flex aspect-[3/2] items-center justify-center bg-buehne p-2">
         {bild ? (
           <img src={vorschauUrl(bild)} alt="" className="max-h-full max-w-full object-contain shadow-[0_2px_10px_rgba(0,0,0,0.6)]" draggable={false} />
         ) : (
-          <span className="text-[12px] text-text-3">Kein Foto gewählt</span>
+          <span className="text-s text-text-3">Kein Foto gewählt</span>
         )}
         {children}
       </div>
@@ -197,7 +191,7 @@ export function exifTeile(b: Bild): string[] {
 export function ExifZeile({ b }: { b: Bild | null | undefined }) {
   const t = b ? exifTeile(b) : [];
   return (
-    <div className="zahl mt-1.5 flex justify-between px-0.5 text-[11px] text-text-3">
+    <div className="zahl mt-1.5 flex justify-between px-0.5 text-xs text-text-3">
       {t.length ? t.map((x) => <span key={x}>{x}</span>) : <span>Keine Aufnahmedaten</span>}
     </div>
   );
@@ -279,8 +273,8 @@ export function Filmstreifen({
   const nummer = bilder.findIndex((b) => b.id === aktiv);
   const name = bilder[nummer]?.name;
   return (
-    <div className="shrink-0 border-t border-black/50 bg-[#161616]">
-      <div className="flex h-6 items-center gap-3 border-b border-black/40 bg-[#1c1c1c] px-2 text-[11.5px] text-text-3">
+    <div className="shrink-0 border-t border-linie bg-grund">
+      <div className="flex h-6 items-center gap-3 border-b border-linie bg-leiste px-2 text-s text-text-3">
         <button className="flex items-center gap-1.5 hover:text-text-2" onClick={() => umschalten("film")} title="Filmstreifen ein-/ausblenden (F6)">
           <Dreieck richtung={offen ? "unten" : "rechts"} />
         </button>
@@ -318,8 +312,8 @@ export function Filmstreifen({
                 onDoubleClick={() => onDoppel?.(b)}
                 onContextMenu={(e) => onKontext?.(b, e)}
                 className={cx(
-                  "relative flex h-[74px] w-[98px] shrink-0 items-center justify-center rounded-[2px] transition-colors",
-                  an ? "bg-[#505050] ring-1 ring-white/25" : gew ? "bg-[#3c3c3c]" : "bg-[#262626] hover:bg-[#2e2e2e]",
+                  "relative flex h-[74px] w-[98px] shrink-0 items-center justify-center rounded transition-colors",
+                  an ? "bg-gewaehlt" : gew ? "bg-auswahl" : "bg-feld hover:bg-hover",
                 )}
                 title={b.name}
               >
@@ -331,13 +325,17 @@ export function Filmstreifen({
                   className={cx("max-h-[60px] max-w-[86px] object-contain shadow-[0_1px_4px_rgba(0,0,0,0.6)]", b.markierung === -1 && "opacity-35")}
                 />
                 {b.bewertung > 0 && (
-                  <span className="absolute bottom-0.5 left-1 text-[8px] leading-none tracking-[1px] text-licht-hell">{"★".repeat(b.bewertung)}</span>
+                  <span className="absolute bottom-0.5 left-1 flex text-licht" aria-label={`${b.bewertung} Sterne`}>
+                    {Array.from({ length: b.bewertung }, (_, i) => (
+                      <Star key={i} size={8} fill="currentColor" strokeWidth={0} />
+                    ))}
+                  </span>
                 )}
-                {farbe && <span className="absolute bottom-0 right-0 h-[3px] w-full" style={{ background: farbe }} />}
+                {farbe && <span className="absolute bottom-1 right-1 h-2 w-2 rounded-[2px]" style={{ background: farbe }} />}
               </button>
             );
           })}
-          {bilder.length === 0 && <span className="px-2 text-[12px] text-text-3">Keine Fotos in dieser Auswahl</span>}
+          {bilder.length === 0 && <span className="px-2 text-s text-text-3">Keine Fotos in dieser Auswahl</span>}
         </div>
       )}
     </div>
@@ -384,15 +382,15 @@ function MenueListe({ punkte, x, y, onZu }: { punkte: MenuePunkt[]; x: number; y
     <div
       ref={ref}
       role="menu"
-      className="fixed z-[100003] min-w-[210px] rounded-[5px] border border-white/10 bg-[#262626] py-1 text-[12.5px] shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+      className="fixed z-[100003] min-w-[210px] rounded-lg border border-linie bg-feld py-1 text-m shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
       style={{ left: pos.x, top: pos.y }}
       onContextMenu={(e) => e.preventDefault()}
     >
       {punkte.map((p, i) =>
         p.trenner ? (
-          <div key={i} className="my-1 h-px bg-white/[0.07]" />
+          <div key={i} className="my-1 h-px bg-linie" />
         ) : p.kopf ? (
-          <div key={i} className="px-3 pb-1 pt-0.5 text-[11px] text-text-3">
+          <div key={i} className="px-3 pb-1 pt-0.5 text-xs text-text-3">
             {p.text}
           </div>
         ) : (
@@ -402,8 +400,8 @@ function MenueListe({ punkte, x, y, onZu }: { punkte: MenuePunkt[]; x: number; y
             disabled={p.aus}
             className={cx(
               "flex w-full items-center gap-2 px-3 py-[5px] text-left disabled:opacity-35",
-              p.gefahr ? "text-gefahr hover:bg-gefahr/15" : "text-text hover:bg-licht/20",
-              unter?.i === i && "bg-licht/20",
+              "text-text hover:bg-hover",
+              unter?.i === i && "bg-hover",
             )}
             onMouseEnter={(e) => {
               if (p.unter) {
@@ -417,9 +415,9 @@ function MenueListe({ punkte, x, y, onZu }: { punkte: MenuePunkt[]; x: number; y
               p.onKlick?.();
             }}
           >
-            <span className="w-3 text-[11px] text-licht-hell">{p.an ? "✓" : ""}</span>
+            <span className="w-3">{p.an && <Check size={12} aria-label="gewählt" />}</span>
             <span className="flex-1">{p.text}</span>
-            {p.tasten && <span className="text-[11px] text-text-3">{p.tasten}</span>}
+            {p.tasten && <span className="text-xs text-text-3">{p.tasten}</span>}
             {p.unter && <Dreieck richtung="rechts" className="text-text-3" />}
           </button>
         ),
